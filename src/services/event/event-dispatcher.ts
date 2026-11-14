@@ -35,11 +35,22 @@ export class EventDispatcher<T = (...args: any[]) => any> {
     this.get(eventName).forEach(listener => (listener as (...args: any[]) => any).apply(this.owner, args))
   }
 
+  dispatchAdded(eventName: string, ...args: any[]) {
+    if (this.has(eventName)) {
+      this.dispatch(eventName, ...args);
+    }
+  }
+
   onEventAdded(eventName: string, listener: () => void): this {
     if (!this.eventAddedListeners[eventName]) {
       this.eventAddedListeners[eventName] = [];
     }
     this.eventAddedListeners[eventName].push(listener);
+    return this;
+  }
+
+  onEventsAdded(listeners: Record<string, () => void>): this {
+    Object.keys(listeners).forEach(eventName => this.onEventAdded(eventName, listeners[eventName]))
     return this;
   }
 }

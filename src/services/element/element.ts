@@ -1,3 +1,29 @@
+export function elementAppendChild(element: HTMLElement, child: string|HTMLElement) {
+  if (typeof child === 'string') {
+    stringToNodeArray(child).forEach(childElement => element.appendChild(childElement));
+  } else {
+    element.appendChild(child);
+  }
+}
+
+export function htmlClasses(...args: (string | { [key: string]: boolean })[]): string {
+  const activeClasses: string[] = [];
+
+  for (const arg of args) {
+    if (typeof arg === 'string') {
+      activeClasses.push(arg);
+    } else if (typeof arg === 'object' && arg !== null) {
+      for (const className in arg) {
+        if (arg.hasOwnProperty(className) && arg[className]) {
+          activeClasses.push(className);
+        }
+      }
+    }
+  }
+
+  return [...new Set(activeClasses)].join(' '); // Use Set to avoid duplicates and then join
+}
+
 export function loadScript(src: string, async = true, type = "text/javascript") {
   return new Promise((resolve, reject) => {
     try {
@@ -45,6 +71,8 @@ export function stringToNode(string: string) {
   tmpElement.innerHTML = string;
   return tmpElement
 }
+
+export const stringToNodeArray = (string: string): HTMLElement[] => [].slice.call(stringToNode(string).children)
 
 export function targetClosest<T extends HTMLElement>(target: EventTarget|null, selector: string): T|null {
   return target instanceof Element ? target.closest<T>(selector) : null;

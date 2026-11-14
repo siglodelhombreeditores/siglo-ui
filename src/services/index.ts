@@ -1,5 +1,10 @@
 export { captcha } from "./captcha";
+export { createDateFromString } from "./date";
+export { elementAppendChild, htmlClasses } from "./element/element";
+export { elementCreate } from "./element/element-create";
 export * as facets from "./facets";
-export { documentReady } from "./event/event";
+export { documentReady, eventTargetMatches } from "./event/event";
+export { EventDispatcher } from "./event/event-dispatcher";
+export { ajax } from "./fetch/ajax";
 export { Request } from "./fetch/request";
 export { mailalertConfirmProduct } from "./mailalert/mailalert-confirm-product";

@@ -4,28 +4,31 @@ import { getSelectOptions } from "../../services/form";
 import { ProxyElemento } from "../elemento/proxy-elemento";
 import { EventDispatcher } from "../../services/event/event-dispatcher";
 
-type ComboboxConfig = {
-  callbackOptions?: CallbackOptions;
+export type ComboboxOption = { value: string; label: string };
+type ConfigBase = {
   defaultValue?: string;
   placeholder?: string;
-  options?: Option[];
   searchable?: boolean;
   trackPosition?: boolean;
   selectedOptionReselect?: boolean;
 };
-type Option = { value: string; label: string };
-type CallbackOptions = () => Promise<Option[]>;
+type Config = ConfigBase & { options: ComboboxOption[] }
+type ComboboxConfig = ConfigBase & { options?: ComboboxOption[]|number[]|string[] };
+
+const normalizeOption = (opt: ComboboxOption|number|string): ComboboxOption =>
+  typeof opt === "string" || typeof opt === "number"
+    ? { value: String(opt), label: String(opt) }
+    : opt;
 
 export class Combobox extends ProxyElemento<HTMLDivElement> {
   private containerResolved: boolean = false;
-  private configOriginal: ComboboxConfig;
-  private config: ComboboxConfig;
+  private configOriginal: Config;
+  private config: Config;
   private selectButton!: HTMLButtonElement;
   private optionsContainer!: HTMLDivElement;
   private searchInput: HTMLInputElement | null = null;
-  private options: Option[] = [];
-  private callbackOptions: CallbackOptions | null = null;
-  private selectedOption: Option | null = null;
+  private options: ComboboxOption[] = [];
+  private selectedOption: ComboboxOption | null = null;
   private isOpen: boolean = false;
   private placeholder: string = 'Seleccione una opción';
   private searchable: boolean = false;
@@ -35,10 +38,12 @@ export class Combobox extends ProxyElemento<HTMLDivElement> {
 
   constructor(
     selector: HTMLDivElement|HTMLSelectElement|string,
-    config: ComboboxConfig = {}
+    options: ComboboxConfig|ComboboxOption[]|string[]|number[] = {}
   ) {
     super(selector as HTMLDivElement|string);
-    this.configOriginal = config;
+    this.configOriginal = Array.isArray(options)
+      ? {options: options.map(normalizeOption)}
+      : {...options, options: (options.options ?? []).map(normalizeOption)};
     this.config = {...this.configOriginal};
     this.resolve();
     // Add event listeners
@@ -56,7 +61,7 @@ export class Combobox extends ProxyElemento<HTMLDivElement> {
     return this;
   }
 
-  doFetch(callback: () => Promise<Option[]>) {
+  doFetch(callback: () => Promise<ComboboxOption[]|number[]|string[]>) {
     const loadingOption = elementCreate('div.combobox-option-message:contains("Cargando...")');
     this.renderOptions([...this.options, loadingOption], false);
 
@@ -80,8 +85,8 @@ export class Combobox extends ProxyElemento<HTMLDivElement> {
     this.updateButtonText();
   }
 
-  updateOptions(options: Option[], clearOptionsContainer?: boolean): this {
-    this.options = options;
+  updateOptions(options: ComboboxOption[]|number[]|string[], clearOptionsContainer?: boolean): this {
+    this.options = options.map(normalizeOption);
     // Ensure selected option still exists
     if (this.selectedOption) {
       const stillExists = this.options.some(opt => opt.value === this.selectedOption?.value);
@@ -254,7 +259,6 @@ export class Combobox extends ProxyElemento<HTMLDivElement> {
     this.searchable = this.config.searchable || false;
     this.disabled = container.classList.contains('disabled');
     this.position = this.config.trackPosition ? 'bottom' : null;
-    this.callbackOptions = this.config.callbackOptions || null;
     this.selectedOption = this.config.defaultValue ? (this.options.find(opt => opt.value === this.config.defaultValue) ?? null) : null;
   }
 
@@ -378,7 +382,7 @@ export class Combobox extends ProxyElemento<HTMLDivElement> {
     this.renderOptions(this.options);
   }
 
-  private renderOptions(options: Array<Option|HTMLElement>, searchable?: boolean, clearOptionsContainer?: boolean): void {
+  private renderOptions(options: Array<ComboboxOption|HTMLElement>, searchable?: boolean, clearOptionsContainer?: boolean): void {
     searchable = searchable ?? this.searchable;
     // Clear options (except search input)
     const optionsContainer = searchable ? elementCreate('div.combobox-options-list') : this.optionsContainer;

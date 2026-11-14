@@ -1,3 +1,5 @@
+import { elementAppendChild } from '../../services/element/element';
+
 type ElementOf<T> = T extends BaseElemento<infer E> ? E : never;
 
 export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
@@ -76,23 +78,37 @@ export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
     return this;
   }
 
+  append(child: string|HTMLElement): this {
+    const element = this.element();
+    if (element) {
+      elementAppendChild(element, child);
+    }
+    return this
+  }
+
+  empty(): this {
+    this.element()?.replaceChildren();
+    return this
+  }
+
   addEventListener<K extends keyof HTMLElementEventMap>(
     type: K,
     listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any,
     options?: boolean | AddEventListenerOptions
-  ): void;
+  ): this;
   addEventListener(
     type: string,
     listener: EventListenerOrEventListenerObject,
     options?: boolean | AddEventListenerOptions
-  ): void;
+  ): this;
   addEventListener(
     type: string,
     listener: EventListenerOrEventListenerObject,
     options?: boolean | AddEventListenerOptions
-  ): void {
+  ): this {
     this.onAddEventListener(type, listener, options);
     this.element()?.addEventListener(type, listener, options);
+    return this;
   }
 
   querySelector<K extends keyof HTMLElementTagNameMap>(selectors: K): HTMLElementTagNameMap[K] | null;
@@ -130,7 +146,7 @@ export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
 }
 
 export class ElementoClassList {
-  constructor(private owner: BaseElemento<any>) {}
+  constructor(private owner: BaseElemento<HTMLElement>) {}
 
   add(...tokens: string[]) {
     this.owner.element()?.classList.add(...tokens);
