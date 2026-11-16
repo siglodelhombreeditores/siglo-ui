@@ -1,6 +1,7 @@
+export { TypesenseClient } from "./autocomplete/typesense/client";
 export { captcha } from "./captcha";
 export { createDateFromString } from "./date";
-export { elementAppendChild, htmlClasses } from "./element/element";
+export { buildSvgIcon, elementAppendChild, htmlClasses } from "./element/element";
 export { elementCreate } from "./element/element-create";
 export * as facets from "./facets";
 export { documentReady, eventTargetMatches } from "./event/event";
@@ -8,3 +9,6 @@ export { EventDispatcher } from "./event/event-dispatcher";
 export { ajax } from "./fetch/ajax";
 export { Request } from "./fetch/request";
 export { mailalertConfirmProduct } from "./mailalert/mailalert-confirm-product";
+export { prestashop } from "./prestashop/prestashop";
+export { prestashopSubscribeResponsive } from "./prestashop/prestashop-responsive";
+export { siglo, getSiglo, type Siglo } from "./siglo";

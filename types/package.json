@@ -1,0 +1,4 @@
+{
+  "main": "../src/types/index.ts",
+  "types": "../src/types/index.ts"
+}

@@ -1,3 +1,12 @@
+export function buildSvgIcon(cls: string, points: string): HTMLSpanElement {
+  const span = document.createElement('span');
+  span.classList.add(cls);
+  span.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    `<polyline points="${points}"></polyline>` +
+    '</svg>';
+  return span;
+}
+
 export function elementAppendChild(element: HTMLElement, child: string|HTMLElement) {
   if (typeof child === 'string') {
     stringToNodeArray(child).forEach(childElement => element.appendChild(childElement));

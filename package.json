@@ -23,6 +23,10 @@
       "types": "./src/components/index.ts",
       "default": "./src/components/index.ts"
     },
+    "./constants": {
+      "types": "./src/constants/index.ts",
+      "default": "./src/constants/index.ts"
+    },
     "./services": {
       "types": "./src/services/index.ts",
       "default": "./src/services/index.ts"
@@ -32,6 +36,10 @@
       "default": "./styles/_index.scss"
     },
     "./styles/*": "./styles/*.scss",
+    "./types": {
+      "types": "./src/types/index.ts",
+      "default": "./src/types/index.ts"
+    },
     "./webpack-module-config": "./webpack/module-config.cjs",
     "./webpack-theme-config": "./webpack/theme-config.cjs",
     "./webpack-she-upgrade-peer-require": "./webpack/util/she-upgrade/peer-require.cjs",
@@ -42,10 +50,12 @@
     "src",
     "styles",
     "components",
+    "constants",
     "services",
     "webpack",
     "admin-types",
-    "admin-services"
+    "admin-services",
+    "types"
   ],
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -63,6 +73,7 @@
     "css-loader": "^3.6.0 || ^7.0.0",
     "dropzone": "^5.9.3",
     "esbuild-loader": "^4.0.0",
+    "events": "^3.3.0",
     "fork-ts-checker-webpack-plugin": "^8.0.0 || ^9.1.0",
     "mini-css-extract-plugin": "^2.0.0",
     "postcss-loader": "^7.0.0 || ^8.0.0",
@@ -94,6 +105,7 @@
   "devDependencies": {
     "@types/bootstrap": "^5.2.11",
     "@types/dropzone": "^5.7.9",
+    "@types/events": "^3.0.3",
     "@types/jquery": "^3.5.34",
     "@types/typeahead.js": "^0.11.6"
   }

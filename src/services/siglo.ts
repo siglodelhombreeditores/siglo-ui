@@ -1,4 +1,4 @@
-interface Siglo {
+export interface Siglo {
   captcha?: {
     siteKey: string,
     script: string,
@@ -18,10 +18,9 @@ interface Siglo {
   }
 }
 
-declare global {
-  interface Window {
-    siglo: Siglo
-  }
-}
+export const siglo = (window as unknown as { siglo: Siglo }).siglo;
 
-export const siglo = window.siglo;
+/** Use in page-specific scripts to get the base type + extra page values. */
+export function getSiglo<Extra extends object = {}>(): Siglo & Extra {
+  return siglo as Siglo & Extra;
+}

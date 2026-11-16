@@ -1,3 +1,4 @@
+import { buildSvgIcon } from "../../services/element/element";
 import { elementCreate } from "../../services/element/element-create";
 import { eventTargetMatches } from "../../services/event/event";
 import { getSelectOptions } from "../../services/form";
@@ -432,7 +433,7 @@ export class Combobox extends ProxyElemento<HTMLDivElement> {
 
     const valueSpan = elementCreate('span.combobox-value');
     valueSpan.textContent = text;
-    const iconSpan = this.buildSvgIcon('combobox-icon', '6 9 12 15 18 9');
+    const iconSpan = buildSvgIcon('combobox-icon', '6 9 12 15 18 9');
 
     // Clear button content
     this.selectButton.innerHTML = '';
@@ -471,7 +472,7 @@ export class Combobox extends ProxyElemento<HTMLDivElement> {
         optionEl.classList.add('selected');
         optionEl.setAttribute('aria-selected', 'true');
         if (!checkIcon) {
-          optionEl.appendChild(this.buildSvgIcon('check-icon', '20 6 9 17 4 12'));
+          optionEl.appendChild(buildSvgIcon('check-icon', '20 6 9 17 4 12'));
         }
       } else {
         optionEl.classList.remove('selected');
@@ -481,13 +482,4 @@ export class Combobox extends ProxyElemento<HTMLDivElement> {
       }
     });
   }
-
-  private buildSvgIcon(cls: string, points: string): HTMLSpanElement {
-    const span = elementCreate(`span.${cls}`);
-    span.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-      `<polyline points="${points}"></polyline>` +
-      '</svg>';
-    return span;
-  }
-
 }

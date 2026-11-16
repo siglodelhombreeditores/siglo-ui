@@ -48,6 +48,10 @@ export class Request {
     return this;
   }
 
+  stringBody(data: {[k: string]: any}) {
+    return this.setBody(JSON.stringify(data));
+  }
+
   get<T = any>(url: string): Promise<T> {
     return new Promise((resolve, reject) =>
       this.setMethod('GET').handleFetch(this.fetch(url), resolve, reject)
@@ -81,6 +85,11 @@ export class Request {
 
   onEnd(listener: () => void): this {
     this.dispatcher.add("end", listener);
+    return this;
+  }
+
+  setTimeout(timeout: number) {
+    this.timeout = timeout;
     return this;
   }
 
@@ -124,8 +133,8 @@ export class Request {
     this.controller = new AbortController();
     if (this.timeout) {
       this.timeoutId = window.setTimeout(() =>
-          this.controller?.abort(new DOMException('signal timed out', 'TimeoutError')),
-        this.timeout);
+        this.controller?.abort(new DOMException('signal timed out', 'TimeoutError')),
+      this.timeout);
     }
     const requestInit: RequestInit = {
       method: this.method,

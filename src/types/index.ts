@@ -1,2 +1,2 @@
-import "./globals";
-export type { Theme, HttpOptions } from "./theme";
+export type { Autocomplete } from './autocomplete/autocomplete'
+export type { Typesense } from './autocomplete/typesense'
