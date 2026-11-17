@@ -1,6 +1,6 @@
 export namespace Autocomplete {
   export type SearchResponse = { results: SearchResult[] };
-  type SearchResult = {
+  export type SearchResult = {
     hits: Hit[],
     facetHits: FacetHit[],
     nbHits: number,
@@ -11,7 +11,7 @@ export namespace Autocomplete {
     processingTimeMS: number,
     resultSet?: string,
   };
-  type Hit = {[k: string]: any, _highlightResult?: {[field: string]: HighlightResult}, _snippetResult?: {[field: string]: HighlightResult}};
-  type HighlightResult = {value: string, matchLevel: string, matchedWords: string[]}
-  type FacetHit = {highlighted: string, value: string}
+  export type Hit = {[k: string]: any, _highlightResult?: {[field: string]: HighlightResult}, _snippetResult?: {[field: string]: HighlightResult}};
+  export type HighlightResult = {value: string, matchLevel: string, matchedWords: string[]}
+  export type FacetHit = {highlighted: string, value: string}
 }

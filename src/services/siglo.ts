@@ -1,22 +1,4 @@
-export interface Siglo {
-  captcha?: {
-    siteKey: string,
-    script: string,
-    version?: number,
-  },
-  customer: {
-    authenticatedStaticToken: string,
-    email: string,
-    firstname: string,
-    lastname: string,
-  }|null;
-  wishlist: {
-    productsTagged: Array<{id_product:number, id_wishlist: number, quantity?: number, id_product_attribute?: number}>,
-    texts: {
-      titles: { addToWishlist: string, createWishlist: string, },
-    },
-  }
-}
+import type { Siglo } from '../types/siglo'
 
 export const siglo = (window as unknown as { siglo: Siglo }).siglo;
 

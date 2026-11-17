@@ -1,4 +1,5 @@
 export { TypesenseClient } from "./autocomplete/typesense/client";
+export { TypesenseClientAdapter } from "./autocomplete/typesense/adapter";
 export { captcha } from "./captcha";
 export { createDateFromString } from "./date";
 export { buildSvgIcon, elementAppendChild, htmlClasses } from "./element/element";
@@ -11,4 +12,4 @@ export { Request } from "./fetch/request";
 export { mailalertConfirmProduct } from "./mailalert/mailalert-confirm-product";
 export { prestashop } from "./prestashop/prestashop";
 export { prestashopSubscribeResponsive } from "./prestashop/prestashop-responsive";
-export { siglo, getSiglo, type Siglo } from "./siglo";
+export { siglo, getSiglo } from "./siglo";

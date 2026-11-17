@@ -8,10 +8,29 @@ export namespace Typesense {
       buildRequest(request: any): SearchRequest;
       buildSearchResponse(response: SearchResponse, request: any): Autocomplete.SearchResponse;
     }
-    type HighlightTags = {pre: string, post: string};
+    export type HighlightTags = {pre: string, post: string};
   }
 
   export namespace Config {
+    export type Node = { protocol: string, host: string, port?: string, path?: string, isHealthy?: boolean };
+
+    export type Search = {
+      collection: string,
+      include_fields: string,
+      per_page: number,
+      q: string,
+      page?: number,
+      query_by?: string,
+      sort_by?: string,
+      resultSet?: string,
+      highlight_full_fields?: string,
+      highlightPostTag: string,
+      highlightPreTag: string,
+      facet_query?: string,
+      facet_by?: string,
+      max_facet_values?: number,
+    };
+
     export type Server = {
       apiKey: string,
       nodes: Node[],
@@ -20,26 +39,24 @@ export namespace Typesense {
       numRetries?: number,
       healthcheckIntervalSeconds?: number,
     };
-
-    export type Node = { protocol: string, host: string, port?: string, path?: string, isHealthy?: boolean };
   }
 
   type FacetCount = { count: number, highlighted: string, value: string };
 
   type FecetCounts = { field_name: string, stats: { total_values: number }, counts: FacetCount[] };
 
-  type Hit = {
+  export type Hit = {
     document: {[k: string]: any},
     highlight: {[field: string]: HitHighlight},
     highlights: Array<HitHighlight & {field: string}>,
     text_match: number,
   };
 
-  type Hits = Array<{hits: Array<Hit|HitNested>}>;
+  export type Hits = Array<{hits: Array<Hit|HitNested>}>;
 
-  type HitHighlight = { matched_tokens: string[], snippet: string, value: string };
+  export type HitHighlight = { matched_tokens: string[], snippet: string, value: string };
 
-  type HitNested = {
+  export type HitNested = {
     document: {[resultSet: string]: Array<{[k: string]: any}>}
     highlight: {[resultSet: string]: Array<{[field: string]: HitHighlight}>}
   };
@@ -61,7 +78,7 @@ export namespace Typesense {
 
   export type SearchRequest = { searches: Search[] }
 
-  type Result = {
+  export type Result = {
     hits?: Array<Hit|HitNested>,
     grouped_hits?: Hits,
     facet_counts: FecetCounts[],
