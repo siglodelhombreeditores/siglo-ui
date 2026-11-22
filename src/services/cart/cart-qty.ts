@@ -119,3 +119,22 @@ const resetAlertContainer = (qtyInput: QtyInputType.Class) => {
   }
   return undefined;
 };
+
+/**
+ * based on themes/_core/js/cart.js
+ */
+export function getQtyInputsInvalid(inputs: NodeListOf<HTMLInputElement>) {
+  const inputsInvalid: HTMLInputElement[] = [];
+  for (const input of inputs) {
+    if (!isQtyInputValueValid(getQtyInputValue(input), getQtyInputMin(input))) {
+      inputsInvalid.push(input);
+    }
+  }
+  return inputsInvalid;
+}
+
+export const isQtyInputValueValid = (value: number, min: number) => Number.isInteger(value) && !!value && value >= min;
+
+export const getQtyInputValue = (input: HTMLInputElement) => parseInt(input.value);
+
+export const getQtyInputMin = (input: HTMLInputElement) => input.min ? parseInt(input.min, 10) : 1;

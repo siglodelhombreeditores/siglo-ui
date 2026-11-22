@@ -13,3 +13,7 @@ export function eventTargetMatches<T = Element>(event: Event, selector: string, 
   }
   return null
 }
+
+export function eventTargetClosest<T extends HTMLElement>(target: EventTarget|null, selector: string): T|null {
+  return target instanceof Element ? target.closest<T>(selector) : null;
+}

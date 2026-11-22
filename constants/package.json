@@ -1,4 +1,0 @@
-{
-  "main": "../src/constants/index.ts",
-  "types": "../src/constants/index.ts"
-}

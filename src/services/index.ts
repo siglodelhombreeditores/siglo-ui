@@ -1,10 +1,12 @@
 export { TypesenseClient } from "./autocomplete/typesense/client";
 export { TypesenseClientAdapter } from "./autocomplete/typesense/adapter";
 export { captcha } from "./captcha";
+export { bindAddToCartButton } from "./cart/add-to-cart";
 export { handleEventCartAction, isCartUpdateErrorResponse, sendCartAction } from "./cart/cart";
 export { cartQtyChangedHandler } from "./cart/cart-qty";
 export { configureAlert } from "./config/alert";
 export { getCartConfig } from "./config/cart";
+export { getQtyInputConfig } from "./config/qty-input";
 export { createDateFromString } from "./date";
 export { documento } from "./documento";
 export { buildSvgIcon, elementAppendChild, htmlClasses } from "./element/element";

@@ -23,10 +23,6 @@
       "types": "./src/components/index.ts",
       "default": "./src/components/index.ts"
     },
-    "./constants": {
-      "types": "./src/constants/index.ts",
-      "default": "./src/constants/index.ts"
-    },
     "./services": {
       "types": "./src/services/index.ts",
       "default": "./src/services/index.ts"
@@ -50,7 +46,6 @@
     "src",
     "styles",
     "components",
-    "constants",
     "services",
     "webpack",
     "admin-types",

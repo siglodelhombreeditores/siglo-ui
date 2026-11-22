@@ -1,7 +1,12 @@
+import { eventTargetClosest } from "./event/event";
+
+type DelegatedHandler<Ev extends Event, De extends Element> = (this: De, ev: Ev, matched: De) => any;
+
 class Documento {
   private readonly readyListeners: Array<() => void> = [];
   private domReady = false;
   private flushingReadyListeners = false;
+  private readonly closestHandlers: {[eventName: string]: {[selector: string]: Array<(...args: any[]) => any>}} = {}
 
   constructor() {
     if (document.readyState === 'loading') {
@@ -25,6 +30,23 @@ class Documento {
     }
   }
 
+  onClosest<K extends keyof HTMLElementEventMap, De extends Element = HTMLElement>(
+    type: K, selector: string, handler: DelegatedHandler<HTMLElementEventMap[K], De>
+  ): this;
+  onClosest<De extends Element = HTMLElement>(type: string, selector: string, handler: DelegatedHandler<Event, De>): this;
+  onClosest(type: string, selector: string, handler: DelegatedHandler<Event, any>): this {
+    if (typeof this.closestHandlers[type] === 'undefined') {
+      this.closestHandlers[type] = {[selector]: [handler]};
+      document.addEventListener(type, event => this.closestEventHandler(event));
+    } else if (typeof this.closestHandlers[type][selector] === 'undefined') {
+      this.closestHandlers[type][selector] = [handler];
+    } else if (!this.closestHandlers[type][selector].reduce((h, i) => h ? h : i === handler, false)) {
+      this.closestHandlers[type][selector].push(handler);
+    }
+    return this;
+  }
+
+
   private flushReadyListeners(): void {
     if (this.flushingReadyListeners) return; // ya hay un drenaje en curso; el while lo recogerá
     this.flushingReadyListeners = true;
@@ -40,6 +62,18 @@ class Documento {
       }
     } finally {
       this.flushingReadyListeners = false;
+    }
+  }
+
+  private closestEventHandler(e: Event) {
+    const eventType = e.type!;
+    for (const selector in this.closestHandlers[eventType]) {
+      const closest = eventTargetClosest(e.target, selector);
+      if (closest) {
+        for (const listener of this.closestHandlers[eventType][selector]) {
+          listener(e, closest);
+        }
+      }
     }
   }
 }

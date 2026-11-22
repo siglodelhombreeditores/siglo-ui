@@ -1,3 +1,9 @@
+export type AddToCartArgs = {
+  idProduct?: number | string | null,
+  qty?: number | string,
+  context?: string,
+};
+
 export type CartUpdateResponse = {
   quantity: string,
   reason: DOMStringMap,

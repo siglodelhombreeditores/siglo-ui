@@ -19,3 +19,23 @@ export function getSelectOptions(select: HTMLSelectElement): {value: string, lab
     label: option.textContent ? option.textContent.trim() : ''
   }));
 }
+
+export const normalizeForm = <T = {[k: string]: any}>(form: HTMLFormElement, filter?: string[], defaults?: {[k: string]: any}): T => {
+  const formData = new FormData(form);
+  const normalizedData: {[k: string]: any} = {};
+
+  for (const [key, value] of formData.entries()) {
+    if (!filter || filter.includes(key)) {
+      normalizedData[key] = value;
+    }
+  }
+  if (defaults) {
+    for (const defaultKey in defaults) {
+      if (typeof normalizedData[defaultKey] === 'undefined') {
+        normalizedData[defaultKey] = defaults[defaultKey];
+      }
+    }
+  }
+
+  return normalizedData as T;
+};

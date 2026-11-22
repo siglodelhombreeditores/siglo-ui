@@ -6,6 +6,7 @@ const qtyInputSelectors = {
   decrement: '.js-decrement-button',
   spinner: '.spinner-border',
   alert: (param: string): string => `#js-product-line-alert--${param}`,
+  modal: '.modal-dialog .js-qty-input',
 };
 
 const qtyInputConfig = {

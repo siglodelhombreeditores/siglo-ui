@@ -1,5 +1,7 @@
+// basedon https://github.com/PrestaShop/hummingbird/blob/484309c0b6cc645549a28989ee49b8724b81bf53/src/js/components/useQuantityInput.ts
 import { events } from '../services/event/events';
 import { getQtyInputConfig } from "../services/config/qty-input";
+import { isQtyInputValueValid, getQtyInputValue, getQtyInputMin } from "../services/cart/cart-qty";
 import { prestashop } from "../services/prestashop";
 import type { QtyInputType } from "../types/qty-input";
 
@@ -81,7 +83,7 @@ class QtyInput implements QtyInputType.Class {
   }
 
   get currentValue(): number {
-    return getInputValue(this.input);
+    return getQtyInputValue(this.input);
   }
 
   get dataset(): DOMStringMap {
@@ -89,7 +91,7 @@ class QtyInput implements QtyInputType.Class {
   }
 
   get min(): number {
-    return getInputMin(this.input);
+    return getQtyInputMin(this.input);
   }
 
   get updateUrl(): string|undefined {
@@ -100,14 +102,14 @@ class QtyInput implements QtyInputType.Class {
     const baseValue = Number(this.baseValue);
     const currentValue = this.currentValue
     const newValue = Math.max(currentValue + change, this.min);
-    const isValidInputNum = isValueValid(newValue, this.min)
+    const isValidInputNum = isQtyInputValueValid(newValue, this.min)
     this.input.value = String(isValidInputNum ? newValue : baseValue);
   }
 
-  sendUpdateQuantityEvent(change: number, element?: Element) {
+  sendUpdateQuantityEvent(change: number) {
     const baseValue = Number(this.baseValue);
     const quantity = this.currentValue - baseValue;
-    if (isValueValid(this.currentValue, this.min) && quantity !== 0) {
+    if (isQtyInputValueValid(this.currentValue, this.min) && quantity !== 0) {
       this.toggleSpinner(change);
       prestashop.emit(events.qtyChanged, { qtyInput: this, quantity, change })
     }
@@ -156,6 +158,10 @@ class QtyInput implements QtyInputType.Class {
     return this;
   }
 
+  isMode(mode: QtyInputType.Mode): boolean {
+    return this.getMode() === mode;
+  }
+
   blur() {
     this.input.blur()
     this.incrementButton.blur()
@@ -178,15 +184,24 @@ class QtyInput implements QtyInputType.Class {
 class QtyInputButton {
   private currentIcon: HTMLElement|null;
   constructor(
-    private quantityInput: QtyInput,
+    private qtyInput: QtyInput,
     private button: HTMLButtonElement,
     private change: number
   ) {
     button.addEventListener('click', () => {
-      quantityInput.changeQuantity(this.change);
-      this.quantityInput.sendUpdateQuantityEvent(this.change, this.button);
+      if (this.qtyInput.isMode('confirmation') && this.change < 0) {
+        this.qtyInput.showSpinButtons();
+      } else {
+        if (!this.qtyInput.isMode('confirmation')) {
+          this.qtyInput.changeQuantity(this.change);
+        }
+        if (this.qtyInput.updateUrl !== undefined) {
+          this.qtyInput.sendUpdateQuantityEvent(this.change);
+        }
+      }
       this.blur();
     });
+
     this.currentIcon = this.button.querySelector<HTMLElement>('i:not(.d-none)')
   }
 
@@ -207,7 +222,3 @@ class QtyInputButton {
     this.currentIcon = this.button.querySelector<HTMLElement>('i:not(.d-none)')
   }
 }
-
-const isValueValid = (value: number, min: number) => Number.isInteger(value) && !!value && value >= min;
-const getInputValue = (input: HTMLInputElement) => parseInt(input.value);
-const getInputMin = (input: HTMLInputElement) => input.min ? parseInt(input.min, 10) : 1;
