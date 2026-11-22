@@ -43,6 +43,7 @@ export class ProxyElemento<E extends HTMLElement = HTMLElement> extends BaseElem
   }
 
   reconnect() {
+    this._element = null;
     if (this._selector) {
       this.resolve();
       this.reconnectEvents();
@@ -55,7 +56,9 @@ export class ProxyElemento<E extends HTMLElement = HTMLElement> extends BaseElem
     listener: EventListenerOrEventListenerObject,
     options?: boolean | AddEventListenerOptions
   ): void {
-    this.registeredListeners.push({ type, listener, options });
+    if (this.element()) {
+      this.registeredListeners.push({ type, listener, options });
+    }
   }
 
   protected reconnectEvents() {
@@ -68,7 +71,14 @@ export class ProxyElemento<E extends HTMLElement = HTMLElement> extends BaseElem
       if (this.disconnectedListeners.length) {
         ProxyElemento.watchDisconnect(this);
       }
+      for (const onType of this.getOnEventsRegistered()) {
+        element.addEventListener(onType, event => this.handleOnEvent(onType, event));
+      }
     }
     return this;
+  }
+
+  protected hasDisconnectedListener(listener: () => void): boolean {
+    return this.disconnectedListeners.reduce((h, i) => h ? h : i === listener, false);
   }
 }

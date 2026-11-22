@@ -97,16 +97,13 @@ export class Modal extends ProxyElemento {
     return this
   }
 
-  protected instance() {
-    if (!this._instance && this.element()) {
-      this._instance = (new BootstrapModal(this.element() as HTMLElement) as SigloBootstrapModal);
-      if (this.loadingMain) {
-        this._instance._backdrop = this.loadingMain.getBackdrop().getBootstrapBackdrop();
-        this.onShow(() => (this.loadingMain as LoadingMain).hideSpinner());
-        this.onHide(() => (this.loadingMain as LoadingMain).hideSpinner());
-      }
+  protected instanceBootstrapModal() {
+    this._instance = (new BootstrapModal(this.element() as HTMLElement) as SigloBootstrapModal);
+    if (this.loadingMain) {
+      this._instance._backdrop = this.loadingMain.getBackdrop().getBootstrapBackdrop();
+      this.onShow(() => (this.loadingMain as LoadingMain).hideSpinner());
+      this.onHide(() => (this.loadingMain as LoadingMain).hideSpinner());
     }
-    return this._instance;
   }
 
   protected getLoadingContent(): Loading {
@@ -115,5 +112,12 @@ export class Modal extends ProxyElemento {
       this.onHidden(() => this.loadingContent.hide())
     }
     return loadingContent;
+  }
+
+  private instance() {
+    if (!this._instance && this.element()) {
+      this.instanceBootstrapModal();
+    }
+    return this._instance;
   }
 }

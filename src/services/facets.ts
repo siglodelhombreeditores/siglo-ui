@@ -1,26 +1,13 @@
 /**
  * basado en themes/_core/js/facets.js
  */
-// import events from "../constants/events";
 import { loadingMain } from "../components/loading/loading-main";
 import { Request } from "./fetch/request";
-// import prestashop from "./prestashop";
 import { replaceSelectorWith, targetClosest } from "./element/element";
-
-type RequestResponse = {
-  current_url: string,
-  rendered_active_filters: string,
-  rendered_facets: string,
-  rendered_products: string,
-  rendered_products_bottom: string,
-  rendered_products_header: string,
-  rendered_products_top: string,
-};
-
-type ListUpdatedListener = (args: {data: RequestResponse, trigger: HTMLAnchorElement|null}) => void;
+import type { FacetRequestResponse, FacetListUpdatedListener } from "../types/facets";
 
 const EVENT_PRODUCT_LIST_UPDATED = "EVENT_PRODUCT_LIST_UPDATED";
-const listeners: Record<string, ListUpdatedListener[]> = {[EVENT_PRODUCT_LIST_UPDATED]: []};
+const listeners: Record<string, FacetListUpdatedListener[]> = {[EVENT_PRODUCT_LIST_UPDATED]: []};
 let currentRequest: Request|null = null;
 
 export async function fetchResults(url?: HTMLAnchorElement|string) {
@@ -38,7 +25,7 @@ export async function fetchResults(url?: HTMLAnchorElement|string) {
   return data;
 }
 
-export function fetchResultsOnSearchLinkClick(e: UIEvent, onResultFetched?: (data: RequestResponse, searchLink: HTMLAnchorElement) => void) {
+export function fetchResultsOnSearchLinkClick(e: UIEvent, onResultFetched?: (data: FacetRequestResponse, searchLink: HTMLAnchorElement) => void) {
   const searchLink = targetClosest<HTMLAnchorElement>(e.target, '.js-search-link');
   if (searchLink) {
     e.preventDefault();
@@ -50,14 +37,14 @@ export function fetchResultsOnSearchLinkClick(e: UIEvent, onResultFetched?: (dat
   }
 }
 
-export const listenDocumentClicks = (onResultFetched?: (data: RequestResponse, searchLink: HTMLAnchorElement) => void) =>
+export const listenDocumentClicks = (onResultFetched?: (data: FacetRequestResponse, searchLink: HTMLAnchorElement) => void) =>
   document.addEventListener('click', e => fetchResultsOnSearchLinkClick(e, onResultFetched));
 
 export const isSearchLinkPagination = (searchLink?: HTMLAnchorElement|null) => searchLink && searchLink.matches('.pagination .js-search-link');
 
-export const onProductListUpdated = (listener: ListUpdatedListener) => listeners[EVENT_PRODUCT_LIST_UPDATED].push(listener);
+export const onProductListUpdated = (listener: FacetListUpdatedListener) => listeners[EVENT_PRODUCT_LIST_UPDATED].push(listener);
 
-export async function requestResults(url: string): Promise<RequestResponse|null> {
+export async function requestResults(url: string): Promise<FacetRequestResponse|null> {
   currentRequest?.abort();
 
   // We need to add a parameter to the URL
@@ -72,7 +59,7 @@ export async function requestResults(url: string): Promise<RequestResponse|null>
   currentRequest = new Request();
 
   try {
-    return currentRequest.get<RequestResponse>(slightlyDifferentURL);
+    return currentRequest.get<FacetRequestResponse>(slightlyDifferentURL);
   } catch (e) {
     // prestashop.emit(events.handleError, {resp: e})
     return null;
@@ -81,7 +68,7 @@ export async function requestResults(url: string): Promise<RequestResponse|null>
   }
 }
 
-export function updateProductListDom(data: RequestResponse) {
+export function updateProductListDom(data: FacetRequestResponse) {
   replaceSelectorWith('#search-filters', data.rendered_facets);
   replaceSelectorWith('#js-active-search-filters', data.rendered_active_filters);
   replaceSelectorWith('#js-product-list-top', data.rendered_products_top);

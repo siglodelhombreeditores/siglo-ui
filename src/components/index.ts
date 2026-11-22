@@ -1,3 +1,4 @@
+export { summary } from "./checkout/summary";
 export { Combobox, type ComboboxOption } from "./form/combobox";
 export { CustomerForm } from "./form/customer-form";
 export { Form } from "./form/form";
@@ -6,4 +7,8 @@ export { BackdropMain } from "./loading/backdrop";
 export { Loading } from "./loading/loading";
 export { loadingMain, LoadingMain } from "./loading/loading-main";
 export { pageLoaderSpinner } from "./loading/spinner";
+export { Confirm } from "./modal/confirm";
 export { Modal } from "./modal/modal";
+export { getNotifications } from "./alert";
+export { footerPaymentIcons } from "./footer-payment-icons";
+export { useQtyInput, useQtyInputs } from "./qty-input";

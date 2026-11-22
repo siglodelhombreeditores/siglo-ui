@@ -1,11 +1,14 @@
 import { elementAppendChild } from '../../services/element/element';
 
 type ElementOf<T> = T extends BaseElemento<infer E> ? E : never;
+type DelegatedHandler<Ev extends Event, De extends Element> = (this: De, ev: Ev, matched: De) => any;
+type OnHandlerEntry = { selector: string; handler: (this: any, ev: any, matched: any) => any; };
 
 export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
   protected readonly _selector: string | null = null;
   protected _element: E | null = null;
   private _classList: ElementoClassList | null = null;
+  private onHandlers: Record<string, OnHandlerEntry[]> = {};
 
   static instance<T extends BaseElemento<any>>(
     this: new (elemento: any) => T,
@@ -111,6 +114,27 @@ export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
     return this;
   }
 
+  on<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any): this;
+  on<K extends keyof HTMLElementEventMap, De extends Element = HTMLElement>(
+    type: K, selector: string, handler: DelegatedHandler<HTMLElementEventMap[K], De>
+  ): this;
+  on(type: string, listener: EventListener): this;
+  on<De extends Element = HTMLElement>(type: string, selector: string, handler: DelegatedHandler<Event, De>): this;
+  on(type: string, selectorOrListener: string | EventListener, handler?: DelegatedHandler<Event, any>): this {
+    if (typeof selectorOrListener !== 'string') {
+      return this.addEventListener(type, selectorOrListener);
+    }
+    const element = this.element();
+    if (element) {
+      if (typeof this.onHandlers[type] === 'undefined') {
+        this.onHandlers[type] = [];
+        element.addEventListener(type, event => this.handleOnEvent(type, event));
+      }
+      this.onHandlers[type].push({ selector: selectorOrListener, handler: handler! });
+    }
+    return this;
+  }
+
   querySelector<K extends keyof HTMLElementTagNameMap>(selectors: K): HTMLElementTagNameMap[K] | null;
   querySelector<K extends keyof SVGElementTagNameMap>(selectors: K): SVGElementTagNameMap[K] | null;
   querySelector<T extends Element = Element>(selectors: string): T | null;
@@ -143,6 +167,23 @@ export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
     listener: EventListenerOrEventListenerObject,
     options?: boolean | AddEventListenerOptions
   ): void {}
+
+  protected handleOnEvent(eventName: string, e: Event) {
+    const root = this.element();
+    if (!root) return;
+
+    for (const cb of this.onHandlers[eventName]) {
+      const el = (e.target as Element | null)?.closest(cb.selector);
+      if (el && root.contains(el)) {
+        cb.handler.call(el, e, el);
+      }
+    }
+  }
+
+  protected getOnEventsRegistered(): string[]
+  {
+    return Object.keys(this.onHandlers);
+  }
 }
 
 export class ElementoClassList {
