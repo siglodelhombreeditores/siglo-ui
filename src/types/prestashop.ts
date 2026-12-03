@@ -1,18 +1,26 @@
+import type { FormDataItem } from "./form";
+import type { UpdateProductEvent, UpdateProductResponse } from "./product";
 import type { QtyInputType } from "./qty-input";
 
-export type EventUpdateCartPayload = { quantity?: string, reason?: Record<string, any>|DOMStringMap, resp?: any };
+export type EventUpdateCartPayload = { quantity?: string, reason?: Record<string, any>|DOMStringMap, resp?: any, trigger?: HTMLElement };
+export type HandleErrorResp = { errors?: string[] | string; [k: string]: any };
+export type HandleErrorPayload = {eventType?: string; resp?: HandleErrorResp};
 
 export interface PrestashopEventMap {
-  handleError: [payload: {eventType?: string; resp?: any}],
+  handleError: [payload: HandleErrorPayload],
   quickviewOpened: [],
   responsiveUpdate: [mobile: boolean];
   updateCart: [payload: EventUpdateCartPayload],
   updatedCart: [],
   updatedDeliveryForm: [],
+  updatedProduct: [data: UpdateProductResponse, form: FormDataItem[]],
+  updateProduct: [payload: UpdateProductEvent],
   // shoppingcart
-  showErrorNextToAddtoCartButton: [],
-  previewCartResponseModal: [payload: { resp: string }],
+  showErrorNextToAddtoCartButton: [payload: { errorMessage: string }],
+  previewCartResponseModal: [payload: { resp: string, trigger?: HTMLElement }],
   // siglo
+  deletedProductFromCart: [payload: { event: Event, reason: DOMStringMap }],
+  loadingMainShow: [],
   unhandledError: [],
   // qtyInput
   qtyChanged: [payload: QtyInputType.ChangedEvent],

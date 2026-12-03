@@ -6,13 +6,15 @@ const cartActions = {
 }
 
 const cartSelectors = {
+  blockcartPreview: '.blockcart.cart-preview',
   container: '.cart-container',
-  overview: '.cart-overview',
+  deleteLinkAction: 'delete-from-cart',
   discountCode: '.js-discount .js-code',
   discountName: '[name=discount_name]',
   displayPromo: '.display-promo',
+  overview: '.cart-overview',
   promoCode: '#promo-code',
-  deleteLinkAction: 'delete-from-cart',
+  productCustomizationId: '#product_customization_id, .js-product-customization-id',
 };
 
 const cartConfig = {
@@ -29,3 +31,4 @@ export const configureCart = (overrides: DeepPartial<CartConfig>) => {
 };
 
 export const getCartConfig = () => current;
+export const getCartSelectors = () => current.selectors;

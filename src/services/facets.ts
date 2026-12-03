@@ -3,7 +3,8 @@
  */
 import { loadingMain } from "../components/loading/loading-main";
 import { Request } from "./fetch/request";
-import { replaceSelectorWith, targetClosest } from "./element/element";
+import { replaceSelectorWith } from "./element/element";
+import { eventTargetClosest } from "./event/event";
 import type { FacetRequestResponse, FacetListUpdatedListener } from "../types/facets";
 
 const EVENT_PRODUCT_LIST_UPDATED = "EVENT_PRODUCT_LIST_UPDATED";
@@ -26,7 +27,7 @@ export async function fetchResults(url?: HTMLAnchorElement|string) {
 }
 
 export function fetchResultsOnSearchLinkClick(e: UIEvent, onResultFetched?: (data: FacetRequestResponse, searchLink: HTMLAnchorElement) => void) {
-  const searchLink = targetClosest<HTMLAnchorElement>(e.target, '.js-search-link');
+  const searchLink = eventTargetClosest<HTMLAnchorElement>(e.target, '.js-search-link');
   if (searchLink) {
     e.preventDefault();
     fetchResults(searchLink).then(data => {

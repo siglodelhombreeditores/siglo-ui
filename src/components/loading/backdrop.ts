@@ -1,12 +1,7 @@
-// @ts-ignore
+/// <reference path="../../types/bootstrap/backdrop.ts" />
 import BootstrapBackdrop from 'bootstrap/js/dist/util/backdrop'
 import { ProxyElemento } from "../elemento/proxy-elemento";
-
-export type BootstrapBackdropType = {
-  _getElement: () => HTMLElement,
-  show: (callback?: () => void) => void,
-  hide: (callback?: () => void) => void,
-};
+import type { BootstrapBackdropType } from '../../types/bootstrap/bootstrap'
 
 export class Backdrop extends ProxyElemento {}
 

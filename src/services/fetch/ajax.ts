@@ -33,6 +33,11 @@ class Ajax {
     form.submit();
   }
 
+  abortPreviousRequest(): this {
+    this.request?.abort();
+    return this;
+  }
+
   private getRequest(): Request {
     if (this.request) {
       return this.request;

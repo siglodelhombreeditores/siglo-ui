@@ -1,0 +1,1 @@
+export type FormDataItem = { name: string, value: any };

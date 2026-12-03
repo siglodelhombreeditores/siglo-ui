@@ -1,4 +1,4 @@
-import { eventTargetClosest } from "./event/event";
+import { eventTargetClosest } from "../services/event/event";
 
 type DelegatedHandler<Ev extends Event, De extends Element> = (this: De, ev: Ev, matched: De) => any;
 

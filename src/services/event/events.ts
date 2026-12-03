@@ -7,19 +7,26 @@ export const events = {
   updateCart: 'updateCart',
   updatedCart: 'updatedCart',
   updatedDeliveryForm: 'updatedDeliveryForm',
+  updatedProduct: 'updatedProduct',
+  updateProduct: 'updateProduct',
   // shoppingcart
   showErrorNextToAddtoCartButton: 'showErrorNextToAddtoCartButton',
   previewCartResponseModal: 'previewCartResponseModal',
   // siglo
+  deletedProductFromCart: 'deletedProductFromCart',
+  loadingMainShow: 'loadingMainShow',
   unhandledError: 'unhandledError',
   // qtyInput
   qtyChanged: 'qtyChanged',
 } as const satisfies Record<string, keyof PrestashopEventMap>;
 
 export const eventTypes = {
-  updateAddressForm: 'updateAddressForm',
   addProductToCart: 'addProductToCart',
+  clickQuickView: 'clickQuickView', // theme classic
+  updateAddressForm: 'updateAddressForm',
   updateProductInCart: 'updateProductInCart',
   updateProductQuantityInCart: 'updateProductQuantityInCart',
   updatedProductCombination: 'updatedProductCombination',
+  updatedProductQuantity: 'updatedProductQuantity',
+  updateShoppingCart: 'updateShoppingCart',
 }

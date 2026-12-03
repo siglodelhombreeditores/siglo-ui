@@ -1,17 +1,11 @@
 import BootstrapModal from 'bootstrap/js/dist/modal';
 import type { BaseElemento } from "../elemento/base-elemento";
 import { ProxyElemento } from "../elemento/proxy-elemento";
-import { type BootstrapBackdropType } from "../loading/backdrop";
 import { LoadingMain } from "../loading/loading-main";
 import { Loading } from "../loading/loading";
 import { EventDispatcher } from '../../services/event/event-dispatcher';
-
-export type SigloBootstrapModal = BootstrapModal & {
-  _scrollBar: { reset: () => void },
-  _backdrop: BootstrapBackdropType,
-  _isShown: boolean,
-  _isTransitioning: boolean
-};
+import type { BootstrapModalEvent, SigloBootstrapModal } from '../../types/bootstrap/bootstrap'
+import type { SigloModalEvent } from '../../types/modal'
 
 export class Modal extends ProxyElemento {
   protected readonly dispatcher: EventDispatcher;
@@ -19,63 +13,70 @@ export class Modal extends ProxyElemento {
   protected loadingMain: LoadingMain|null = null;
   private _loadingContent: Loading|null = null;
   private _content: ProxyElemento|null = null;
+  private _dialog: ProxyElemento|null = null;
+  private _body: ProxyElemento|null = null;
+  private onlyModalHid: boolean = false;
+  private triggerOpen: HTMLElement|undefined = undefined;
 
-  constructor(element: string|HTMLElement, parent?: HTMLElement|BaseElemento) {
-    super(element, parent);
+  constructor(selector: string | HTMLElement | null = null, parent: Element | BaseElemento<any> | null = null) {
+    super(selector, parent);
     this.dispatcher = new EventDispatcher(this);
-    this.dispatcher.onEventAdded('show', () =>
-      this.addEventListener('show.bs.modal', () => this.dispatcher.dispatch('show')))
-    this.dispatcher.onEventAdded('shown', () =>
-      this.addEventListener('shown.bs.modal', () => this.dispatcher.dispatch('shown')))
-    this.dispatcher.onEventAdded('hide', () =>
-      this.addEventListener('hide.bs.modal', () => this.dispatcher.dispatch('hide')))
-    this.dispatcher.onEventAdded('hidden', () =>
-      this.addEventListener('hidden.bs.modal', () => this.dispatcher.dispatch('hidden')))
   }
 
   get loadingContent(): Loading {
     return this._loadingContent || (this._loadingContent = this.getLoadingContent());
   }
 
-  show(): this {
-    this.instance()?.show()
+  get isOnlyModalHid(): boolean {
+    return this.onlyModalHid;
+  }
+
+  get isShown(): boolean {
+    return !!this.instance()?._isShown
+  }
+
+  set isShown(value: boolean) {
+    const instance = this.instance();
+    if (instance) {
+      instance._isShown = value;
+    }
+  }
+
+  get content(): ProxyElemento|null {
+    return this._content;
+  }
+
+  show(relatedTarget?: HTMLElement): this {
+    this.instance()?.show(relatedTarget)
     return this;
   }
 
   hide(): this {
-    // if (!this.isShown) {
-    //   this.isShown = true
-    // }
+    if (!this.isShown) {
+      this.isShown = true
+    }
     this.instance()?.hide();
-    this.loadingMain?.hide();
+    this.loadingContent.hide();
     return this;
   }
 
-  onShow(listener: () => void): this {
-    this.dispatcher.add('show', listener);
+  onShow(listener: (this: this, e: SigloModalEvent) => void): this {
+    this.dispatcher.add('show.bs.modal', listener);
     return this;
   }
 
-  onShown(listener: (this: this) => void): this {
-    this.dispatcher.add('shown', listener);
+  onShown(listener: (this: this, e: SigloModalEvent) => void): this {
+    this.dispatcher.add('shown.bs.modal', listener);
     return this;
   }
 
-  onHide(callback: (this: this, e: Event) => void): this {
-    this.dispatcher.add('hide', callback)
-    return this
-  }
-
-  onHidden(listener: () => void): this {
-    this.dispatcher.add('hidden', listener);
+  onHide(listener: (this: this, e: SigloModalEvent) => void): this {
+    this.dispatcher.add('hide.bs.modal', listener);
     return this;
   }
 
-  /**
-   * @deprecated
-   */
-  useLoadingMainBackdrop(loadingMain: LoadingMain): this {
-    this.loadingMain = loadingMain;
+  onHidden(listener: (this: this, e: SigloModalEvent) => void): this {
+    this.dispatcher.add('hidden.bs.modal', listener);
     return this;
   }
 
@@ -92,26 +93,67 @@ export class Modal extends ProxyElemento {
     return this._content;
   }
 
+  getDialog(): ProxyElemento {
+    return this._dialog ? this._dialog : (this._dialog = new ProxyElemento('.modal-dialog', this));
+  }
+
+  getBody(): ProxyElemento {
+    return this._body ? this._body : (this._body = new ProxyElemento('.modal-body', this));
+  }
+
   setContent(content: string|HTMLElement) {
     this.getContent().empty().append(content)
     return this
+  }
+
+  setBody(content: HTMLElement|string): this {
+    this.getBody().replaceChildren(content);
+    return this
+  };
+
+  hideOnlyModal(callback?: () => void) {
+    if (this.isShown) {
+      this.loadingContent.hide();
+      if (callback) {
+        this.element()?.addEventListener("transitionend", function listener(e: Event) {
+          // if (e.target !== e.currentTarget) return;
+          e.currentTarget?.removeEventListener(e.type, listener);
+          callback();
+        });
+      }
+      this.isShown = false
+      this.classList.remove('show')
+      this.instance()?._scrollBar.reset()
+      this.onlyModalHid = true;
+    } else if (callback) {
+      callback();
+    }
   }
 
   protected instanceBootstrapModal() {
     this._instance = (new BootstrapModal(this.element() as HTMLElement) as SigloBootstrapModal);
     if (this.loadingMain) {
       this._instance._backdrop = this.loadingMain.getBackdrop().getBootstrapBackdrop();
-      this.onShow(() => (this.loadingMain as LoadingMain).hideSpinner());
-      this.onHide(() => (this.loadingMain as LoadingMain).hideSpinner());
+    }
+    for (const eventName of ['show.bs.modal', 'shown.bs.modal', 'hide.bs.modal', 'hidden.bs.modal']) {
+      this.addEventListener(eventName, event => this.bootstrapEventHandler(event as BootstrapModalEvent));
     }
   }
 
   protected getLoadingContent(): Loading {
-    const loadingContent = Loading.instance('.loading-content', '.spinner', this);
+    const loadingContent = this.instanceLoadingContent();
     if (loadingContent.isConnected) {
       this.onHidden(() => this.loadingContent.hide())
     }
     return loadingContent;
+  }
+
+  protected instanceLoadingContent(): Loading {
+    return Loading.instance('.loading-content', '.spinner', this);
+  }
+
+  protected getBackdrop() {
+    return this.instance()?._backdrop
   }
 
   private instance() {
@@ -119,5 +161,26 @@ export class Modal extends ProxyElemento {
       this.instanceBootstrapModal();
     }
     return this._instance;
+  }
+
+  private bootstrapEventHandler(event: BootstrapModalEvent) {
+    switch (event.type) {
+      case 'show.bs.modal':
+        this.triggerOpen = event.relatedTarget;
+        this.loadingMain?.hideSpinner();
+        break;
+      case 'hide.bs.modal':
+        this.onlyModalHid = false;
+        this.loadingMain?.hideSpinner();
+        break;
+      case 'hidden.bs.modal':
+        this.loadingMain?.triggerHideListeners(this);
+        break;
+    }
+    (event as SigloModalEvent).triggerOpen = this.triggerOpen;
+    this.dispatcher.dispatch(event.type, event);
+    if (event.type === 'hidden.bs.modal') {
+      this.triggerOpen = undefined;
+    }
   }
 }

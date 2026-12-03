@@ -22,8 +22,7 @@ const normalizeOption = (opt: ComboboxOption|number|string): ComboboxOption =>
     : opt;
 
 export class Combobox extends ProxyElemento<HTMLDivElement> {
-  private containerResolved: boolean = false;
-  private configOriginal: Config;
+  private readonly configOriginal: Config;
   private config: Config;
   private selectButton!: HTMLButtonElement;
   private optionsContainer!: HTMLDivElement;
@@ -108,14 +107,13 @@ export class Combobox extends ProxyElemento<HTMLDivElement> {
 
   reconnect() {
     if (this._selector) {
-      this.containerResolved = false;
       this.config = {...this.configOriginal};
     }
     return super.reconnect();
   }
 
   protected resolve(): HTMLDivElement | null {
-    if (!this.containerResolved) {
+    if (!this.elementResolved) {
       let container: HTMLDivElement|HTMLSelectElement|null = null;
       if (this._selector) {
         container = document.querySelector<HTMLDivElement|HTMLSelectElement>(this._selector);
@@ -131,7 +129,7 @@ export class Combobox extends ProxyElemento<HTMLDivElement> {
       this._element = container;
       this.resolveConfig(container);
       this.renderElements(container);
-      this.containerResolved = true;
+      this.elementResolved = true;
     }
     return this._element;
   }

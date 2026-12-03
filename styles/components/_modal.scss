@@ -1,0 +1,15 @@
+$modal-danger-background-color: #c80018 !default;
+
+.modal {
+  &.danger .modal-content {
+    color: #fff !important;
+    background-color: $modal-danger-background-color;
+
+    .btn-close {
+      @extend .btn-close-white;
+    }
+    p {
+      margin-bottom: 0;
+    }
+  }
+}

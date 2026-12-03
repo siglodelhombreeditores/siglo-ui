@@ -1,3 +1,5 @@
+import type { FormDataItem } from "../types/form";
+
 export function appendInput(form: HTMLFormElement, type: string, name: string, value: string) {
   const input = document.createElement('input');
   input.type = type;
@@ -39,3 +41,31 @@ export const normalizeForm = <T = {[k: string]: any}>(form: HTMLFormElement, fil
 
   return normalizedData as T;
 };
+
+export const normalizeFormArray = (form: HTMLFormElement): FormDataItem[] => {
+  const formData = new FormData(form);
+  const normalizedData: Array<{name: string, value: any}> = [];
+
+  for (const [name, value] of formData.entries()) {
+    normalizedData.push({name, value});
+  }
+
+  return normalizedData;
+};
+
+export const replaceFormInputValue = (form: HTMLFormElement|null|undefined, name: string, value: any) => {
+  const input = form ? form[name] as HTMLInputElement : null;
+  if (input) {
+    input.value = value;
+  }
+}
+
+export const serializeForm = (form: HTMLFormElement): string => {
+  const formData = new FormData(form);
+  let serializedData = '';
+  for (const [key, value] of formData.entries()) {
+    serializedData += (serializedData ? '&' : '') + key + '=' + value;
+  }
+
+  return serializedData;
+}

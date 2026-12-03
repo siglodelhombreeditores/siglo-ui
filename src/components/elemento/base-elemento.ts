@@ -7,6 +7,7 @@ type OnHandlerEntry = { selector: string; handler: (this: any, ev: any, matched:
 export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
   protected readonly _selector: string | null = null;
   protected _element: E | null = null;
+  protected elementResolved = false;
   private _classList: ElementoClassList | null = null;
   private onHandlers: Record<string, OnHandlerEntry[]> = {};
 
@@ -46,6 +47,25 @@ export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
     return this._selector;
   }
 
+  set innerHTML(innerHTML: string) {
+    const element = this.element();
+    if (element) {
+      element.innerHTML = innerHTML;
+    }
+  }
+
+  set innerText(innerText: string) {
+    const element = this.element();
+    if (element) {
+      element.innerText = innerText;
+    }
+  }
+
+  setParent(parent: Element | BaseElemento<any> | null): this {
+    this.parent = parent
+    return this
+  }
+
   appendChild(child: HTMLElement | BaseElemento): void {
     const element = this.element();
     if (element) {
@@ -81,10 +101,39 @@ export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
     return this;
   }
 
-  append(child: string|HTMLElement): this {
+  append(child: BaseElemento|HTMLElement|string): this {
     const element = this.element();
     if (element) {
-      elementAppendChild(element, child);
+      const childElement: HTMLElement|string|null = child instanceof BaseElemento ? child.element() : child;
+      if (childElement) {
+        elementAppendChild(element, childElement);
+      }
+    }
+    return this
+  }
+
+  prepend(child: BaseElemento|HTMLElement|string): this {
+    const element = this.element();
+    if (element) {
+      const childElement: HTMLElement|string|null = child instanceof BaseElemento ? child.element() : child;
+      if (childElement) {
+        element.prepend(childElement)
+      }
+    }
+    return this
+  }
+
+  replaceChildren(child: BaseElemento|HTMLElement|string) {
+    const element = this.element();
+    if (element) {
+      if (typeof child === 'string') {
+        element.innerHTML = child;
+      } else {
+        const childElement = child instanceof BaseElemento ? child.element() : child;
+        if (childElement) {
+          element.replaceChildren(childElement);
+        }
+      }
     }
     return this
   }
@@ -149,8 +198,38 @@ export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
     return this.element()?.querySelectorAll(selectors) ?? document.querySelectorAll('nothing-matches-this');
   }
 
+  setAttribute(...args: Parameters<HTMLElement['setAttribute']>): this {
+    this.element()?.setAttribute(...args);
+    return this;
+  }
+
+  removeAttribute(...names: [ ...Parameters<HTMLElement['removeAttribute']>, ...string[] ]): this {
+    const element = this.element();
+    if (element) {
+      names.forEach(name => element.removeAttribute(name));
+    }
+    return this;
+  }
+
+  setStyle(props: Partial<CSSStyleDeclaration>) {
+    const element = this.element();
+    if (element) {
+      Object.assign(element.style, props)
+    }
+    return this;
+  }
+
+  isVisible() {
+    const element = this.element()
+    return element && (
+      element.offsetWidth > 0 && element.offsetHeight > 0 && element.style.display !== "none" &&
+      window.getComputedStyle(element).visibility !== "hidden"
+    );
+  }
+
   /** Shared lookup + caching. Returns null if not found. */
   protected resolve(): E | null {
+    this.elementResolved = true;
     if (this._element) return this._element;
 
     if (!this._selector) {

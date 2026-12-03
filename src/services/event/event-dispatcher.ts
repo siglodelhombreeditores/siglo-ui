@@ -9,11 +9,7 @@ export class EventDispatcher<T = (...args: any[]) => any> {
   }
 
   get(eventName: string): T[] {
-    if (!this.has(eventName)) {
-      this.events[eventName] = [];
-      this.eventAddedListeners[eventName]?.forEach(callback => callback());
-    }
-    return this.events[eventName];
+    return this.events[eventName] ?? [];
   }
 
   getEventNamesRegistered(): string[] {
@@ -25,9 +21,13 @@ export class EventDispatcher<T = (...args: any[]) => any> {
   }
 
   add(eventName: string|string[], listenerCallback: T): this {
-    Array.isArray(eventName)
-      ? eventName.map(eventName => this.get(eventName).push(listenerCallback))
-      : this.get(eventName).push(listenerCallback)
+    for (const event of Array.isArray(eventName) ? eventName : [eventName]) {
+      if (!this.events[event]) {
+        this.events[event] = [];
+        this.eventAddedListeners[event]?.forEach(callback => callback());
+      }
+      this.events[event].push(listenerCallback);
+    }
     return this
   }
 

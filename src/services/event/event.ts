@@ -17,3 +17,12 @@ export function eventTargetMatches<T = Element>(event: Event, selector: string, 
 export function eventTargetClosest<T extends HTMLElement>(target: EventTarget|null, selector: string): T|null {
   return target instanceof Element ? target.closest<T>(selector) : null;
 }
+
+export function eventCurrentTargetMatches<T extends HTMLElement = HTMLElement>(
+  event: Event,
+  selector?: string
+): T | null {
+  return event.currentTarget instanceof HTMLElement && (!selector || event.currentTarget.matches(selector))
+    ? event.currentTarget as T
+    : null;
+}

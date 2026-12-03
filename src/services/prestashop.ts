@@ -1,7 +1,7 @@
 import EventEmitter from 'events';
-import { documento } from "./documento";
+import { documento } from "../components/documento";
 import { events } from "./event/events";
-import type { Prestashop, PrestashopResponsive } from "../types/prestashop";
+import type { HandleErrorPayload, HandleErrorResp, Prestashop, PrestashopResponsive } from "../types/prestashop";
 
 function init(): Prestashop {
   const prestashop = (window as unknown as { prestashop: Prestashop }).prestashop;
@@ -60,6 +60,24 @@ export function responsiveStyleToggler() {
       }
     })
   });
+}
+
+export function errorToHandleErrorResp(e: unknown): HandleErrorResp {
+  if (e instanceof Error) return { errors: e.message };
+  if (typeof e === 'string') return { errors: e };
+  if (typeof e === 'object' && e !== null) return e as HandleErrorResp;
+  return { errors: String(e) };
+}
+
+export function handleErrorGetMessage(payload: HandleErrorPayload): string|null {
+  if (typeof payload === 'object' && payload.resp && payload.resp.errors) {
+    let error = payload.resp.errors
+    if (Array.isArray(error)) {
+      error = error.length ? error.shift() as string : 'Error desconocido'
+    }
+    return error
+  }
+  return null;
 }
 
 const getPrestashopResponsive = (): PrestashopResponsive => prestashop.responsive || prestashopInitResponsive();

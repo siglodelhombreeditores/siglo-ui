@@ -1,7 +1,7 @@
 import { mergeConfig, type DeepPartial } from "./config";
 import type { ToastOptions } from "../../types/toast";
 
-export const toastFallback = `
+const toastFallback = `
   <div class="toast-container toast-container--fallback position-fixed top-0 end-0 p-3" id="js-toast-container">
     <template class="js-toast-template">
       <div class="toast toast--fallback" role="alert" aria-live="assertive" aria-atomic="true">

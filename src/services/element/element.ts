@@ -15,6 +15,16 @@ export function elementAppendChild(element: HTMLElement, child: string|HTMLEleme
   }
 }
 
+export function elementFromString<T extends HTMLElement | null = HTMLElement | null>(string: string): T {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = string.trim();
+  return tpl.content.firstElementChild as T;
+}
+
+export function elementInsideOf(child: Node | null, ...parents: (Node | null)[]): boolean {
+  return !!child && parents.some(parent => parent?.contains(child));
+}
+
 export function htmlClasses(...args: (string | { [key: string]: boolean })[]): string {
   const activeClasses: string[] = [];
 
@@ -82,7 +92,3 @@ export function stringToNode(string: string) {
 }
 
 export const stringToNodeArray = (string: string): HTMLElement[] => [].slice.call(stringToNode(string).children)
-
-export function targetClosest<T extends HTMLElement>(target: EventTarget|null, selector: string): T|null {
-  return target instanceof Element ? target.closest<T>(selector) : null;
-}

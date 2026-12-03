@@ -1,42 +1,44 @@
 import { loadingMain } from "../../components/loading/loading-main";
+import { documento } from "../../components/documento";
 import { getQtyInputsInvalid } from "./cart-qty";
 import { getProductConfig } from "../config/product";
-import { targetClosest } from "../element/element";
 import { events, eventTypes } from "../event/events";
+import { eventTargetClosest } from "../event/event";
 import { ajax } from "../fetch/ajax";
-import { documento } from "../documento";
 import { normalizeForm } from "../form";
-import { prestashop } from "../prestashop";
+import { errorToHandleErrorResp, prestashop } from "../prestashop";
 import { getSiglo } from "../siglo";
 import type { AddToCartArgs } from "../../types/cart";
 
-
 export function bindAddToCartButton() {
-  documento.onClosest('click', getProductConfig().selectors.addToCartButtonAction, addToCartEventHandler)
+  documento.onClosest('click', getProductConfig().selectors.addToCartButtonAction, addToCartHandler)
 }
 
-function addToCartEventHandler(event: MouseEvent, button: HTMLButtonElement) {
+function addToCartHandler(event: MouseEvent, button: HTMLButtonElement) {
   event.preventDefault();
-  const miniature = targetClosest(event.target, getProductConfig().selectors.miniature);
-  console.log({addToCartButton: button, miniature});
+  const miniature = eventTargetClosest(event.target, getProductConfig().selectors.miniature);
 
   if (miniature) {
-    void addToCartHandler({idProduct: miniature.dataset.idProduct, context: 'miniature'});
+    void postAddToCart({idProduct: miniature.dataset.idProduct, context: 'miniature', trigger: button});
   } else {
-    const form = button.form;
-    if (form) {
-      const inputsInvalid = getQtyInputsInvalid(form.querySelectorAll<HTMLInputElement>('input[min]'));
-      if (inputsInvalid.length) {
-        inputsInvalid.forEach(inputInvalid => onInvalidQuantity(inputInvalid))
-      } else {
-        const {id_product, qty} = normalizeForm<{id_product: null|string, qty: string}>(
-          form, ['id_product', 'qty'], {'id_product': null, 'qty': '1'}
-        );
-        button.disabled = true;
-        addToCartHandler({idProduct: id_product, qty}).finally(() =>
-          button.disabled = false
-        )
-      }
+    void productDetailAddToCartHandler(button);
+  }
+}
+
+export function productDetailAddToCartHandler(button: HTMLButtonElement) {
+  const form = button.form;
+  if (form) {
+    const inputsInvalid = getQtyInputsInvalid(form.querySelectorAll<HTMLInputElement>('input[min]'));
+    if (inputsInvalid.length) {
+      inputsInvalid.forEach(inputInvalid => onInvalidQuantity(inputInvalid))
+    } else {
+      const {id_product, qty} = normalizeForm<{id_product: null|string, qty: string}>(
+        form, ['id_product', 'qty'], {'id_product': null, 'qty': '1'}
+      );
+      button.disabled = true;
+      postAddToCart({idProduct: id_product, qty, trigger: button}).finally(() =>
+        button.disabled = false
+      )
     }
   }
 }
@@ -45,7 +47,7 @@ function addToCartEventHandler(event: MouseEvent, button: HTMLButtonElement) {
  * based on themes/_core/js/cart.js $body.on('click', '[data-button-action="add-to-cart"]', (event) => {
  * enviar request agregar producto a carrito
  */
-export async function addToCartHandler({ idProduct, qty, context }: AddToCartArgs) {
+export async function postAddToCart({ idProduct, qty, context, trigger }: AddToCartArgs) {
   if (!idProduct) return;
 
   const customer = getSiglo().customer;
@@ -68,6 +70,7 @@ export async function addToCartHandler({ idProduct, qty, context }: AddToCartArg
           cart: resp.cart,
         },
         resp,
+        trigger
       });
     } else {
       prestashop.emit(events.handleError, {
@@ -78,10 +81,9 @@ export async function addToCartHandler({ idProduct, qty, context }: AddToCartArg
   } catch (e) {
     prestashop.emit(events.handleError, {
       eventType: eventTypes.addProductToCart,
-      resp: e,
+      resp: errorToHandleErrorResp(e),
     })
   }
-
 }
 
 /**
