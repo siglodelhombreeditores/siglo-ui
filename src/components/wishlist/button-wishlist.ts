@@ -19,6 +19,12 @@ export class ButtonWishlist {
     this.tag(document.querySelector<HTMLButtonElement>(getWishlistSelectors().productDetailButton), available);
   }
 
+  tagMinuatures() {
+    document.querySelectorAll<HTMLDivElement>(getProductSelectors().miniature).forEach(miniature => {
+      this.tag(miniature.querySelector<HTMLButtonElement>(getWishlistSelectors().button));
+    })
+  }
+
   protected isFavorited(wishlistButton: HTMLButtonElement): number|false {
     if (wishlistButton.classList.contains('favorite')) {
       const idWishlist = wishlistButton.dataset.idWishlist;

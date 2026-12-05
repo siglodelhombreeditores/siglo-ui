@@ -1,4 +1,4 @@
-import { BaseElemento } from './base-elemento';
+import { BaseElemento, type DelegatedHandler, type OnHandlerEntry } from './base-elemento';
 import { elementFromString } from "../../services";
 
 interface RegisteredListener {
@@ -15,6 +15,7 @@ export class ProxyElemento<E extends HTMLElement = HTMLElement> extends BaseElem
   private listenersPending: RegisteredListener[] = [];
   private disconnectedListeners: Array<() => void> = [];
   private disconnectedListenersPending: Array<() => void> = [];
+  private onListenersPending: Record<string, OnHandlerEntry[]> = {};
 
   private static watchDisconnect(instance: ProxyElemento) {
     ProxyElemento.disconnectWatched.add(instance);
@@ -78,29 +79,51 @@ export class ProxyElemento<E extends HTMLElement = HTMLElement> extends BaseElem
   pushEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): this;
   pushEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): this;
   pushEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): this {
-    if (!this.elementResolved) {
-      this.listenersPending.push({ type, listener, options })
-    } else if (this.element()) {
+    if (this._element) {
       this.addEventListener(type, listener, options);
+    } else if (!this.elementResolved) {
+      this.listenersPending.push({ type, listener, options })
     }
     return this;
   }
 
-  protected resolve(): E | null {
-    const element = super.resolve();
-    if (element) {
-      while (this.listenersPending.length) {
-        const registeredListener = this.listenersPending.shift() as RegisteredListener;
-        this.addEventListener(registeredListener.type, registeredListener.listener, registeredListener.options);
+  pushOn<K extends keyof HTMLElementEventMap, De extends Element = HTMLElement>(
+    type: K, selector: string, handler: DelegatedHandler<HTMLElementEventMap[K], De>
+  ): this;
+  pushOn<De extends Element = HTMLElement>(type: string, selector: string, handler: DelegatedHandler<Event, De>): this;
+  pushOn(type: string, selector: string, handler: DelegatedHandler<Event, any>): this {
+    if (this._element) {
+      this.on(type, selector, handler);
+    } else if (!this.elementResolved) {
+      if (typeof this.onListenersPending[type] === 'undefined') {
+        this.onListenersPending[type] = [];
       }
-      if (this.disconnectedListenersPending.length) {
-        while (this.disconnectedListenersPending.length) {
-          this.disconnectedListeners.push(this.disconnectedListenersPending.shift() as () => void);
-        }
-        ProxyElemento.watchDisconnect(this);
+      this.onListenersPending[type].push({ selector, handler });
+    }
+    return this;
+  }
+
+  hasListenersPending(): boolean {
+    return this.listenersPending.length > 0 || Object.keys(this.onListenersPending).length > 0;
+  }
+
+  protected onResolved(): void {
+    while (this.listenersPending.length) {
+      const registeredListener = this.listenersPending.shift() as RegisteredListener;
+      this.addEventListener(registeredListener.type, registeredListener.listener, registeredListener.options);
+    }
+    if (this.disconnectedListenersPending.length) {
+      while (this.disconnectedListenersPending.length) {
+        this.disconnectedListeners.push(this.disconnectedListenersPending.shift() as () => void);
+      }
+      ProxyElemento.watchDisconnect(this);
+    }
+    for (const type of Object.keys(this.onListenersPending)) {
+      for (const handlerEntry of this.onListenersPending[type]) {
+        this.on(type, handlerEntry.selector, handlerEntry.handler);
       }
     }
-    return element;
+    this.onListenersPending = {};
   }
 
   protected onAddEventListener(
@@ -108,9 +131,7 @@ export class ProxyElemento<E extends HTMLElement = HTMLElement> extends BaseElem
     listener: EventListenerOrEventListenerObject,
     options?: boolean | AddEventListenerOptions
   ): void {
-    if (this.element()) {
-      this.registeredListeners.push({ type, listener, options });
-    }
+    this.registeredListeners.push({ type, listener, options });
   }
 
   protected reconnectEvents() {
@@ -122,9 +143,6 @@ export class ProxyElemento<E extends HTMLElement = HTMLElement> extends BaseElem
       }
       if (this.disconnectedListeners.length) {
         ProxyElemento.watchDisconnect(this);
-      }
-      for (const onType of this.getOnEventsRegistered()) {
-        element.addEventListener(onType, event => this.handleOnEvent(onType, event));
       }
     }
     return this;

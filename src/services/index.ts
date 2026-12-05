@@ -10,7 +10,7 @@ export { getProductConfig, getProductSelectors } from "./config/product";
 export { getQtyInputConfig } from "./config/qty-input";
 export { getWishlistSelectors } from "./config/wishlist";
 export { createDateFromString } from "./date";
-export { buildSvgIcon, elementAppendChild, elementFromString, htmlClasses, stringToNodeArray } from "./element/element";
+export { buildSvgIcon, datify, elementAppendChild, elementFromString, htmlClasses, stringToNodeArray } from "./element/element";
 export { elementCreate } from "./element/element-create";
 export { events, eventTypes } from "./event/events";
 export { eventCurrentTargetMatches, eventTargetMatches, eventTargetClosest } from "./event/event";

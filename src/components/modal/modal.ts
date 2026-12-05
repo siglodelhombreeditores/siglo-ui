@@ -3,6 +3,7 @@ import type { BaseElemento } from "../elemento/base-elemento";
 import { ProxyElemento } from "../elemento/proxy-elemento";
 import { LoadingMain } from "../loading/loading-main";
 import { Loading } from "../loading/loading";
+import { getModalSelectors } from '../../services/config/modal';
 import { EventDispatcher } from '../../services/event/event-dispatcher';
 import type { BootstrapModalEvent, SigloBootstrapModal } from '../../types/bootstrap/bootstrap'
 import type { SigloModalEvent } from '../../types/modal'
@@ -94,22 +95,34 @@ export class Modal extends ProxyElemento {
   }
 
   getDialog(): ProxyElemento {
-    return this._dialog ? this._dialog : (this._dialog = new ProxyElemento('.modal-dialog', this));
+    return this._dialog ? this._dialog : (this._dialog = new ProxyElemento(getModalSelectors().dialog, this));
   }
 
   getBody(): ProxyElemento {
-    return this._body ? this._body : (this._body = new ProxyElemento('.modal-body', this));
+    return this._body ? this._body : (this._body = new ProxyElemento(getModalSelectors().body, this));
   }
 
-  setContent(content: string|HTMLElement) {
+  setContent(content: BaseElemento|HTMLElement|string) {
     this.getContent().empty().append(content)
     return this
   }
 
-  setBody(content: HTMLElement|string): this {
+  setBody(content: BaseElemento|HTMLElement|string): this {
     this.getBody().replaceChildren(content);
     return this
   };
+
+  setTitle(text: string): this {
+    const title = this.querySelector<HTMLElement>(getModalSelectors().headerTitle);
+    if (title) {
+      title.innerText = text;
+    }
+    return this;
+  }
+
+  getLoadingMain(): LoadingMain|null {
+    return this.loadingMain;
+  }
 
   hideOnlyModal(callback?: () => void) {
     if (this.isShown) {
@@ -127,6 +140,12 @@ export class Modal extends ProxyElemento {
       this.onlyModalHid = true;
     } else if (callback) {
       callback();
+    }
+  }
+
+  protected onResolved(): void {
+    if (this.getBody().hasListenersPending()) {
+      this.getBody().element();
     }
   }
 

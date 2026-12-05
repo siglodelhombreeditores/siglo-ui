@@ -1,8 +1,8 @@
 import { elementAppendChild } from '../../services/element/element';
 
 type ElementOf<T> = T extends BaseElemento<infer E> ? E : never;
-type DelegatedHandler<Ev extends Event, De extends Element> = (this: De, ev: Ev, matched: De) => any;
-type OnHandlerEntry = { selector: string; handler: (this: any, ev: any, matched: any) => any; };
+export type DelegatedHandler<Ev extends Event, De extends Element> = (this: De, ev: Ev, matched: De) => any;
+export type OnHandlerEntry = { selector: string; handler: (this: any, ev: any, matched: any) => any; };
 
 export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
   protected readonly _selector: string | null = null;
@@ -158,8 +158,11 @@ export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
     listener: EventListenerOrEventListenerObject,
     options?: boolean | AddEventListenerOptions
   ): this {
-    this.onAddEventListener(type, listener, options);
-    this.element()?.addEventListener(type, listener, options);
+    const element = this.element();
+    if (element) {
+      element.addEventListener(type, listener, options);
+      this.onAddEventListener(type, listener, options);
+    }
     return this;
   }
 
@@ -171,13 +174,11 @@ export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
   on<De extends Element = HTMLElement>(type: string, selector: string, handler: DelegatedHandler<Event, De>): this;
   on(type: string, selectorOrListener: string | EventListener, handler?: DelegatedHandler<Event, any>): this {
     if (typeof selectorOrListener !== 'string') {
-      return this.addEventListener(type, selectorOrListener);
-    }
-    const element = this.element();
-    if (element) {
+      this.addEventListener(type, selectorOrListener);
+    } else if (this.element()) {
       if (typeof this.onHandlers[type] === 'undefined') {
         this.onHandlers[type] = [];
-        element.addEventListener(type, event => this.handleOnEvent(type, event));
+        this.addEventListener(type, event => this.handleOnEvent(type, event));
       }
       this.onHandlers[type].push({ selector: selectorOrListener, handler: handler! });
     }
@@ -230,16 +231,18 @@ export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
   /** Shared lookup + caching. Returns null if not found. */
   protected resolve(): E | null {
     this.elementResolved = true;
-    if (this._element) return this._element;
+    if (this._element || !this._selector) return this._element;
+    const found = (this.parent || document).querySelector(this._selector) as E | null;
+    if (!found) return null;
 
-    if (!this._selector) {
-      this._element = document.body as E;
-      return this._element;
-    }
-
-    this._element = (this.parent || document).querySelector(this._selector) as E | null;
-    return this._element;
+    // Cache BEFORE running the hook, so re-entrant calls (children asking their parent for its element) return immediately.
+    this._element = found;
+    this.onResolved();
+    return found;
   }
+
+  /** Runs exactly once per resolved element. Override to resolve children, attach listeners, etc. */
+  protected onResolved(): void {}
 
   protected onAddEventListener(
     type: string,
@@ -257,11 +260,6 @@ export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
         cb.handler.call(el, e, el);
       }
     }
-  }
-
-  protected getOnEventsRegistered(): string[]
-  {
-    return Object.keys(this.onHandlers);
   }
 }
 

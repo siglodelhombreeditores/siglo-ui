@@ -2,6 +2,7 @@ import { mergeConfig, type DeepPartial } from "./config";
 
 const wishlistSelectors = {
   button: 'button.wishlist',
+  modal: '#modal-wishlist',
   productDetailButton: 'form#add-to-cart-or-refresh button.wishlist',
 };
 

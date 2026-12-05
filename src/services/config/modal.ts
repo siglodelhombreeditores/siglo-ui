@@ -6,12 +6,16 @@ const modalDefaultOptions: ModalOptions = {
   dismissible: true,
 };
 
+const modalHeaderSelector = ".modal-header";
+const modalTitleSelector = ".modal-title";
 const modalSelectors = {
   container: '#js-modal-container',
   template: '.js-modal-template',
   modal: '.js-modal',
-  header: '.modal-header',
-  title: '.modal-title',
+  dialog: '.modal-dialog',
+  header: modalHeaderSelector,
+  title: modalTitleSelector,
+  headerTitle: `${modalHeaderSelector} ${modalTitleSelector}`,
   body: '.modal-body',
   close: '.btn-close',
 }

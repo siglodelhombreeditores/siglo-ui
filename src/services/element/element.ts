@@ -7,6 +7,10 @@ export function buildSvgIcon(cls: string, points: string): HTMLSpanElement {
   return span;
 }
 
+export function datify(values: { [k: string]: any }): string {
+  return Object.keys(values).reduce((html, key) => html + `${html ? ' ' : ''}data-${key}="${values[key]}"`, '')
+}
+
 export function elementAppendChild(element: HTMLElement, child: string|HTMLElement) {
   if (typeof child === 'string') {
     stringToNodeArray(child).forEach(childElement => element.appendChild(childElement));

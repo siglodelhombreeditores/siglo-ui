@@ -14,6 +14,7 @@ export { Modal } from "./modal/modal";
 export { modalMessage } from "./modal/use-modal";
 export { showToast } from "./toast/show-toast";
 export { ButtonWishlist } from "./wishlist/button-wishlist";
+export { ModalWishlist } from "./wishlist/modal-wishlist";
 export { getNotifications } from "./alert";
 export { CartPreview } from "./cart-preview";
 export { documento } from "./documento";
