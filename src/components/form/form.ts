@@ -1,11 +1,21 @@
-import { BaseElemento } from "../elemento/base-elemento";
+import { ProxyElemento } from "../elemento/proxy-elemento";
 import { FormInput } from "./form-input";
+import { loadingMain } from "../loading/loading-main";
+import type { FormInputValues } from "../../types/form";
 
-abstract class BaseForm extends BaseElemento<HTMLFormElement> {
+const decorateSelectors = {
+  validation : '.js-form-validation',
+  loading : '.js-form-loading',
+}
+
+export abstract class BaseForm extends ProxyElemento<HTMLFormElement> {
 
   public static InputClass: typeof FormInput = FormInput;
 
   protected inputs: FormInput[]|null = null;
+  private submitListeners: Array<(e: SubmitEvent) => void> = [];
+  private submitBinded: boolean = false;
+  private submitDecorated: boolean = false;
 
   checkValidity() {
     const valid = this.element()?.checkValidity() ?? false;
@@ -13,8 +23,9 @@ abstract class BaseForm extends BaseElemento<HTMLFormElement> {
     return valid;
   }
 
-  onSubmit(listener: (e: SubmitEvent) => void) {
-    this.addEventListener('submit', listener);
+  onSubmit(listener: (e: SubmitEvent) => void): this {
+    this.bindSubmit().submitListeners.push(listener);
+    return this;
   }
 
   submit() {
@@ -34,6 +45,27 @@ abstract class BaseForm extends BaseElemento<HTMLFormElement> {
       }
     }
     return this.inputs;
+  }
+
+  getInputValues(): FormInputValues {
+    const inputValues: FormInputValues = {};
+    this.querySelectorAll<HTMLInputElement>('input').forEach(input => {
+      const name = input.getAttribute('name');
+      if (name) {
+        inputValues[name] = input.value;
+      }
+    })
+    return inputValues;
+  }
+
+  setInputValues(inputValues: FormInputValues): this {
+    this.querySelectorAll<HTMLInputElement>('input').forEach(input => {
+      const name = input.getAttribute('name')
+      if (name && typeof inputValues[name] !== 'undefined') {
+        input.value = inputValues[name]
+      }
+    })
+    return this;
   }
 
   getNamedInput(name: string): FormInput|null {
@@ -67,6 +99,37 @@ abstract class BaseForm extends BaseElemento<HTMLFormElement> {
   setInputsInvalidFeedback(invalidFeedbacks: Record<string, string|false|null>): this {
     this.getInputs().forEach(input => input.setInvalidFeedback(invalidFeedbacks[input.name] ?? false));
     return this;
+  }
+
+  decorateSubmission(): this {
+    this.bindSubmit().submitDecorated = true;
+    return this;
+  }
+
+  protected bindSubmit(): this {
+    if (!this.submitBinded) {
+      this.submitBinded = true;
+      this.addEventListener('submit', e => this.submitHandler(e));
+    }
+    return this;
+  }
+
+  protected submitHandler(e: SubmitEvent) {
+    for (const submitListener of this.submitListeners) {
+      submitListener.call(this, e);
+    }
+    if (this.submitDecorated) {
+      let valid: boolean|null = null;
+      if (this.matches(decorateSelectors.validation)) {
+        valid = this.checkValidity();
+      }
+      if (valid === false) {
+        e.preventDefault();
+        e.stopPropagation();
+      } else if (this.matches(decorateSelectors.loading)) {
+        loadingMain.show();
+      }
+    }
   }
 }
 

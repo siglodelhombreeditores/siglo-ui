@@ -73,6 +73,28 @@ export function loadScript(src: string, async = true, type = "text/javascript") 
   });
 }
 
+
+/**
+ * tomado de https://stackoverflow.com/a/35997272
+ */
+export function replaceElementWith(ele: HTMLElement, outerHTML: string): HTMLElement|null {
+  //indicate that parentElement has been taken as reference
+  let isParent = false;
+  // if element that's going to be changed has previousElementSibling, take it as reference. If not, the parentElement will be the reference.
+  let refEle = ele.previousElementSibling
+  if (!refEle) {
+    refEle = ele.parentElement;
+    if (!refEle) {
+      return null;
+    }
+    isParent = true;
+  }
+  //change the outerHTML
+  ele.outerHTML = outerHTML;
+  //return the correct reference
+  return (isParent ? refEle.firstElementChild : refEle.nextElementSibling) as HTMLElement;
+}
+
 export function replaceSelectorWith(selector: string, contents: string) {
   const element = document.querySelector<HTMLElement>(selector)
   if (element) {

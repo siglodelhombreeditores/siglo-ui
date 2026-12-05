@@ -134,7 +134,7 @@ export class ProxyElemento<E extends HTMLElement = HTMLElement> extends BaseElem
     this.registeredListeners.push({ type, listener, options });
   }
 
-  protected reconnectEvents() {
+  protected reconnectEvents(): this {
     const element = this.element();
     if (element) {
       for (const { type, listener, options } of this.registeredListeners) {

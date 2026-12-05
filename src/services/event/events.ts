@@ -5,6 +5,7 @@ export const events = {
   quickviewOpened: 'quickviewOpened',
   responsiveUpdate: "responsiveUpdate",
   updateCart: 'updateCart',
+  updatedAddressForm: "updatedAddressForm",
   updatedCart: 'updatedCart',
   updatedDeliveryForm: 'updatedDeliveryForm',
   updatedProduct: 'updatedProduct',

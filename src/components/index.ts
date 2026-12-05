@@ -1,5 +1,6 @@
 export { summary } from "./checkout/summary";
-export { Combobox, type ComboboxOption } from "./form/combobox";
+export { AddressForm } from "./form/address-form";
+export { Combobox } from "./form/combobox";
 export { CustomerForm } from "./form/customer-form";
 export { Elemento } from "./elemento/elemento";
 export { ProxyElemento } from "./elemento/proxy-elemento";

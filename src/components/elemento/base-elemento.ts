@@ -228,6 +228,11 @@ export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
     );
   }
 
+  matches(selectors: string): boolean {
+    const element = this.element();
+    return element ? element.matches(selectors) : false;
+  }
+
   /** Shared lookup + caching. Returns null if not found. */
   protected resolve(): E | null {
     this.elementResolved = true;

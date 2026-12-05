@@ -4,8 +4,8 @@ import { eventTargetMatches } from "../../services/event/event";
 import { getSelectOptions } from "../../services/form";
 import { ProxyElemento } from "../elemento/proxy-elemento";
 import { EventDispatcher } from "../../services/event/event-dispatcher";
+import type { ComboboxOption } from "../../types/form";
 
-export type ComboboxOption = { value: string; label: string };
 type ConfigBase = {
   defaultValue?: string;
   placeholder?: string;

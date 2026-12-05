@@ -1,3 +1,4 @@
+import type { UpdatedAddressFormEvent } from "./address";
 import type { FormDataItem } from "./form";
 import type { UpdateProductEvent, UpdateProductResponse } from "./product";
 import type { QtyInputType } from "./qty-input";
@@ -11,6 +12,7 @@ export interface PrestashopEventMap {
   quickviewOpened: [],
   responsiveUpdate: [mobile: boolean];
   updateCart: [payload: EventUpdateCartPayload],
+  updatedAddressForm: [payload: UpdatedAddressFormEvent];
   updatedCart: [],
   updatedDeliveryForm: [],
   updatedProduct: [data: UpdateProductResponse, form: FormDataItem[]],
