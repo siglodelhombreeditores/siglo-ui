@@ -49,12 +49,15 @@ const cloneModalTemplate = (modalContainer: HTMLElement): HTMLElement | null => 
   return modalElement;
 };
 
-function addTemplateToContainer(modalContainer: HTMLElement): HTMLTemplateElement | null {
-  const dummyElement = document.createElement('div');
-  dummyElement.innerHTML = getModalConfig().template;
-  const template = dummyElement.querySelector<HTMLTemplateElement>(getModalSelectors().template);
-  if (template) {
-    modalContainer.appendChild(template);
+export function addTemplateToContainer(modalContainer: HTMLElement|null, templateSelector?: string, templateContent?: string): HTMLTemplateElement | null {
+  let template: HTMLTemplateElement|null = null;
+  if (modalContainer) {
+    const dummyElement = document.createElement('div');
+    dummyElement.innerHTML = templateContent ?? getModalConfig().template;
+    template = dummyElement.querySelector<HTMLTemplateElement>(templateSelector ?? getModalSelectors().template);
+    if (template) {
+      modalContainer.appendChild(template);
+    }
   }
   return template;
 }

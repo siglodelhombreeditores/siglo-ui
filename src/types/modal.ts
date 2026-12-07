@@ -1,4 +1,5 @@
 import type { BootstrapModalEvent } from "./bootstrap/bootstrap";
+import type { LoadingMain } from "../components/loading/loading-main";
 
 export type ModalOptions = {
   template?: string;
@@ -6,7 +7,7 @@ export type ModalOptions = {
   title?: string|false;
   dismissible?: boolean;
   classlist?: string;
-  modalElement?: HTMLElement
+  modalElement?: HTMLElement;
 }
 
 export type ModalType = '' | 'success' | 'warning' | 'danger';

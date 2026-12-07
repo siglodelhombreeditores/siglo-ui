@@ -23,11 +23,16 @@ class Documento {
     }
   }
 
-  onReady(callback: () => void): void {
+  onReady(callback: () => void): this {
     this.readyListeners.push(callback);
     if (this.domReady) {
       this.flushReadyListeners();
     }
+    return this;
+  }
+
+  onClick(handler: (e: MouseEvent) => void): this {
+    return this.on('click', handler);
   }
 
   onClosest<K extends keyof HTMLElementEventMap, De extends Element = HTMLElement>(
@@ -46,6 +51,12 @@ class Documento {
     return this;
   }
 
+  on<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): this;
+  on(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): this;
+  on(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): this {
+    document.addEventListener(type, listener, options);
+    return this;
+  }
 
   private flushReadyListeners(): void {
     if (this.flushingReadyListeners) return; // ya hay un drenaje en curso; el while lo recogerá

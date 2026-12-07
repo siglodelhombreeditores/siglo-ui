@@ -70,6 +70,10 @@ export class Request {
     )
   }
 
+  delete<T = any>(url: string): Promise<T> {
+    return new Promise((resolve, reject) => this.setMethod('DELETE').handleFetch(this.fetch(url), resolve, reject))
+  }
+
   fetch(url: string): Promise<Response> {
     return fetch(url, this.buildFetchInit());
   }

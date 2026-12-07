@@ -8,6 +8,7 @@ export { configureAlert } from "./config/alert";
 export { getCartConfig } from "./config/cart";
 export { getProductConfig, getProductSelectors } from "./config/product";
 export { getQtyInputConfig } from "./config/qty-input";
+export { configureRangeSlider } from "./config/range-slider";
 export { getWishlistSelectors } from "./config/wishlist";
 export { createDateFromString } from "./date";
 export { buildSvgIcon, datify, elementAppendChild, elementFromString, htmlClasses, stringToNodeArray } from "./element/element";

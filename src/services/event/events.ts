@@ -9,6 +9,7 @@ export const events = {
   updatedCart: 'updatedCart',
   updatedDeliveryForm: 'updatedDeliveryForm',
   updatedProduct: 'updatedProduct',
+  updatedProductList: 'updatedProductList',
   updateProduct: 'updateProduct',
   // shoppingcart
   showErrorNextToAddtoCartButton: 'showErrorNextToAddtoCartButton',

@@ -1,4 +1,5 @@
 import type { UpdatedAddressFormEvent } from "./address";
+import type { FacetRequestResponse } from "./facets";
 import type { FormDataItem } from "./form";
 import type { UpdateProductEvent, UpdateProductResponse } from "./product";
 import type { QtyInputType } from "./qty-input";
@@ -16,6 +17,7 @@ export interface PrestashopEventMap {
   updatedCart: [],
   updatedDeliveryForm: [],
   updatedProduct: [data: UpdateProductResponse, form: FormDataItem[]],
+  updatedProductList: [payload: {data: FacetRequestResponse, trigger?: HTMLElement|null}],
   updateProduct: [payload: UpdateProductEvent],
   // shoppingcart
   showErrorNextToAddtoCartButton: [payload: { errorMessage: string }],

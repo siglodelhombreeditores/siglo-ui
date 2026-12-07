@@ -2,27 +2,35 @@
  * basado en themes/_core/js/facets.js
  */
 import { loadingMain } from "../components/loading/loading-main";
+import { RangeSlider } from "../components/range-slider";
 import { Request } from "./fetch/request";
 import { replaceSelectorWith } from "./element/element";
 import { eventTargetClosest } from "./event/event";
-import type { FacetRequestResponse, FacetListUpdatedListener } from "../types/facets";
+import { events } from "./event/events";
+import { prestashop } from "./prestashop";
+import type { FacetRequestResponse } from "../types/facets";
 
-const EVENT_PRODUCT_LIST_UPDATED = "EVENT_PRODUCT_LIST_UPDATED";
-const listeners: Record<string, FacetListUpdatedListener[]> = {[EVENT_PRODUCT_LIST_UPDATED]: []};
 let currentRequest: Request|null = null;
 
-export async function fetchResults(url?: HTMLAnchorElement|string) {
+export async function fetchResults(url?: HTMLElement|string): Promise<FacetRequestResponse|null> {
+  let trigger: HTMLElement|null = null;
+  let requestUrl: string|null|undefined;
+  if (url instanceof HTMLElement) {
+    trigger = url;
+    requestUrl = trigger instanceof HTMLAnchorElement ? trigger.href : getDataSearchUrl(trigger);
+  } else {
+    requestUrl = url || window.location.href;
+  }
+  if (!requestUrl) return null;
   loadingMain.show();
-  const trigger: HTMLAnchorElement|null = url instanceof HTMLAnchorElement ? url : null;
-  const data = await requestResults(trigger ? trigger.href : (url as string || window.location.href));
+  const data = await requestResults(requestUrl);
   if (data) {
     updateProductListDom(data);
-    listeners[EVENT_PRODUCT_LIST_UPDATED].forEach(listener => listener({data, trigger}));
-    // prestashop.emit(events.updatedProductList, { data })
-    // Slider.createSliders(slider => fetchResults(slider.buildFetchUrl()));
-    loadingMain.hide();
+    prestashop.emit(events.updatedProductList, { data, trigger })
+    RangeSlider.createFacets();
     window.history.pushState(data, document.title, data.current_url);
   }
+  loadingMain.hide();
   return data;
 }
 
@@ -41,9 +49,9 @@ export function fetchResultsOnSearchLinkClick(e: UIEvent, onResultFetched?: (dat
 export const listenDocumentClicks = (onResultFetched?: (data: FacetRequestResponse, searchLink: HTMLAnchorElement) => void) =>
   document.addEventListener('click', e => fetchResultsOnSearchLinkClick(e, onResultFetched));
 
-export const isSearchLinkPagination = (searchLink?: HTMLAnchorElement|null) => searchLink && searchLink.matches('.pagination .js-search-link');
+export const isSearchLinkPagination = (searchLink?: HTMLElement|null) => searchLink && searchLink.matches('.pagination .js-search-link');
 
-export const onProductListUpdated = (listener: FacetListUpdatedListener) => listeners[EVENT_PRODUCT_LIST_UPDATED].push(listener);
+export const isLoadMoreFacetsElement = (element?: HTMLElement|null) => element && element.matches('.js-load-facets-link');
 
 export async function requestResults(url: string): Promise<FacetRequestResponse|null> {
   currentRequest?.abort();
@@ -78,4 +86,11 @@ export function updateProductListDom(data: FacetRequestResponse) {
   if (data.rendered_products_header) {
     replaceSelectorWith('#js-product-list-header', data.rendered_products_header);
   }
+}
+
+export function getDataSearchUrl(element: HTMLElement): string|null|undefined {
+  if (element.dataset.searchUrl !== undefined) {
+    return element.dataset.searchUrl;
+  }
+  return element.parentNode instanceof HTMLElement ? element.parentNode.dataset.searchUrl : null;
 }

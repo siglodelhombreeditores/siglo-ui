@@ -7,5 +7,3 @@ export type FacetRequestResponse = {
   rendered_products_header: string,
   rendered_products_top: string,
 };
-
-export type FacetListUpdatedListener = (args: {data: FacetRequestResponse, trigger: HTMLAnchorElement|null}) => void;

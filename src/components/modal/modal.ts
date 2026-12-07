@@ -81,8 +81,18 @@ export class Modal extends ProxyElemento {
     return this;
   }
 
-  useLoadingMain(loadingMain: LoadingMain): this {
+  useLoadingMain(loadingMain: LoadingMain, bindToLoadingMainEvents: boolean = false): this {
     this.loadingMain = loadingMain;
+    if (bindToLoadingMainEvents) {
+      // hideOnlyModal no cierra por completo para mantener animación al mostrar otro modal
+      loadingMain.onShow(() => this.isShown && this.hideOnlyModal());
+      // como se muestra otro modal, al cerrar, asegurar que este quede completamente cerrado tambien
+      loadingMain.onHide(trigger => {
+        if (this.isOnlyModalHid && trigger && trigger !== this) {
+          this.hide();
+        }
+      })
+    }
     return this;
   }
 

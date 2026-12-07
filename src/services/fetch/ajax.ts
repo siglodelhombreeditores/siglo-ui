@@ -17,6 +17,20 @@ class Ajax {
     return request.post<T>(url, data);
   }
 
+  delete<T = any>(url: string): Promise<T> {
+    return this.getRequest().setHeaders(null).setBody(null).delete<T>(url);
+  }
+
+  blobURL(url: string, options = {}): Promise<string> {
+    return new Promise((resolve, reject) => fetch(url, options).then(response => {
+      if (response.status >= 300) {
+        response.json().then(data => reject(data))
+      } else {
+        response.blob().then((blob: Blob) => resolve(URL.createObjectURL(blob)))
+      }
+    }))
+  }
+
   submitAsForm(action: string, method: 'POST'|'GET'|'DELETE' = 'POST') {
     const isGetOrPostMethod = ['GET', 'POST'].includes(method);
     const form = document.createElement('form');

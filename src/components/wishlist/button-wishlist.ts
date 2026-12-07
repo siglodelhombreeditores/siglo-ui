@@ -1,10 +1,24 @@
+import { documento } from "../documento";
 import { getProductSelectors } from "../../services/config/product";
 import { getWishlistSelectors } from "../../services/config/wishlist";
+import { events } from "../../services/event/events";
 import { wishlistProductsTagged } from "../../services/wishlist/products-tagged";
 import { prestashop } from "../../services/prestashop";
 
 export class ButtonWishlist {
-  tag(button?: HTMLButtonElement|null, available?: boolean) {
+
+  bindAddToWishlist(): this {
+    documento.onClosest<HTMLButtonElement>('click', getWishlistSelectors().button, (e, wishlistButton) => {
+      e.preventDefault();
+      const idProduct = this.getIdProduct(wishlistButton);
+      if (idProduct) {
+        this.clickHandler(wishlistButton, idProduct)
+      }
+    })
+    return this;
+  }
+
+  tag(button?: HTMLButtonElement|null, available?: boolean): this {
     if (button && (typeof available === 'undefined' || available)) {
       const idProduct = prestashop.customer.is_logged ? this.getIdProduct(button) : null;
       if (idProduct) {
@@ -13,17 +27,26 @@ export class ButtonWishlist {
     } else {
       button?.classList.add('unavailable')
     }
+    return this;
   }
 
-  tagProductDetail(available?: boolean) {
-    this.tag(document.querySelector<HTMLButtonElement>(getWishlistSelectors().productDetailButton), available);
+  tagProductDetail(available?: boolean): this {
+    return this.tag(document.querySelector<HTMLButtonElement>(getWishlistSelectors().productDetailButton), available);
   }
 
-  tagMinuatures() {
+  tagMinuatures(): this {
     document.querySelectorAll<HTMLDivElement>(getProductSelectors().miniature).forEach(miniature => {
       this.tag(miniature.querySelector<HTMLButtonElement>(getWishlistSelectors().button));
     })
+    return this
   }
+
+  tagMiniaturesOnUpdatedProductList(): this {
+    prestashop.on(events.updatedProductList, () => this.tagMinuatures());
+    return this
+  }
+
+  protected clickHandler(button: HTMLButtonElement, idProduct: number, idProductAttribute?: number) {}
 
   protected isFavorited(wishlistButton: HTMLButtonElement): number|false {
     if (wishlistButton.classList.contains('favorite')) {

@@ -72,6 +72,7 @@
     "events": "^3.3.0",
     "fork-ts-checker-webpack-plugin": "^8.0.0 || ^9.1.0",
     "mini-css-extract-plugin": "^2.0.0",
+    "nouislider": "^15.6.1 || ^15.8.1",
     "postcss-loader": "^7.0.0 || ^8.0.0",
     "sass": "^1.50.0",
     "sass-loader": "^13.0.0 || ^16.0.0",
@@ -104,6 +105,7 @@
     "@types/events": "^3.0.3",
     "@types/jquery": "^3.5.34",
     "@types/js-cookie": "^3.0.6",
+    "@types/nouislider": "^9.0.10",
     "@types/typeahead.js": "^0.11.6"
   }
 }
