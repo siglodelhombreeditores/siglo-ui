@@ -19,6 +19,7 @@ export { EventDispatcher } from "./event/event-dispatcher";
 export { isProductDetailAddToCartButton, productDetailInit } from "./product/product-detail";
 export { getProductMiniatureIds, productMiniatureClickHandler } from "./product/product-miniature";
 export { bindQuickviewClick, fetchQuickviewContent } from "./product/quickview";
+export { blockwishlistOnUpdateCart, blockwishlistOverride } from "./wishlist/blockwishlist";
 export { wishlistProductsTagged } from "./wishlist/products-tagged";
 export { wishlistClient } from "./wishlist/wishlist-client";
 export * as facets from "./facets";

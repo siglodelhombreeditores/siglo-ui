@@ -28,6 +28,8 @@ export interface PrestashopEventMap {
   unhandledError: [],
   // qtyInput
   qtyChanged: [payload: QtyInputType.ChangedEvent],
+  // module blockwishlist
+  wishlistEventBusInit: [],
 }
 
 export type PrestashopResponsive = { current_width: number, min_width: number, mobile: boolean };

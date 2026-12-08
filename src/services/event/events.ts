@@ -20,6 +20,8 @@ export const events = {
   unhandledError: 'unhandledError',
   // qtyInput
   qtyChanged: 'qtyChanged',
+  // module blockwishlist
+  wishlistEventBusInit: 'wishlistEventBusInit',
 } as const satisfies Record<string, keyof PrestashopEventMap>;
 
 export const eventTypes = {

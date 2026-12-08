@@ -107,6 +107,12 @@ export class ProxyElemento<E extends HTMLElement = HTMLElement> extends BaseElem
     return this.listenersPending.length > 0 || Object.keys(this.onListenersPending).length > 0;
   }
 
+  proxySelector<K extends keyof HTMLElementTagNameMap>(selector: K): ProxyElemento<HTMLElementTagNameMap[K]>;
+  proxySelector<T extends HTMLElement = HTMLElement>(selector: string): ProxyElemento<T>;
+  proxySelector(selector: string): ProxyElemento {
+    return new ProxyElemento(selector, this);
+  }
+
   protected onResolved(): void {
     while (this.listenersPending.length) {
       const registeredListener = this.listenersPending.shift() as RegisteredListener;

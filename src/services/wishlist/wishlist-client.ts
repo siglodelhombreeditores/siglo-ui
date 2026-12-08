@@ -3,7 +3,7 @@ import { ajax } from "../fetch/ajax";
 interface WishlistClient {
   getAllWishlist: () => Promise<Array<{id_wishlist: number, name: string}>>;
   addProductToWishlist: (idProduct: number, idWishlist: number, quantity: number, idProductAttribute?: number) => Promise<any>;
-  deleteProductFromWishlist: (idProduct: number, idWishlist: number, idProductAttribute?: number|string) => Promise<any>;
+  deleteProductFromWishlist: (idProduct: number, idWishlist: number, idProductAttribute?: number|string|null) => Promise<any>;
   createNewWishlist: (name: string) => Promise<any>;
   deleteWishlist: (listId: number) => Promise<any>;
   renameWishlist: (name: string, listId: number) => Promise<any>;
@@ -24,7 +24,7 @@ export const wishlistClient: WishlistClient = {
   /**
    * basedon modules/blockwishlist/_dev/front/js/graphql/resolvers.js default.Mutation.removeFromList
    */
-  deleteProductFromWishlist: (idProduct: number, idWishlist: number, idProductAttribute?: number|string) => ajax.post(
+  deleteProductFromWishlist: (idProduct: number, idWishlist: number, idProductAttribute?: number|string|null) => ajax.post(
     `${urls.deleteProductFromWishlist}&params[id_product]=${idProduct}&params[idWishList]=${idWishlist}&params[id_product_attribute]=${idProductAttribute}`,
   ),
   /**
