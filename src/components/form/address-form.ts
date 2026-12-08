@@ -1,4 +1,5 @@
 import { BaseForm } from "./form";
+import { formManager } from "./form-manager";
 import { ProxyElemento } from "../elemento/proxy-elemento";
 import { addressSelectors } from "../../services/config/address";
 import { events, eventTypes } from "../../services/event/events";
@@ -12,9 +13,12 @@ export class AddressForm extends BaseForm {
   private stateSelect: ProxySelect|null = null;
 
   static initAll(container = addressSelectors.container, selector = addressSelectors.form) {
-    document.querySelectorAll<HTMLElement>(container).forEach(container =>
-      new AddressForm(selector, container)
-    )
+    document.querySelectorAll<HTMLElement>(container).forEach(container => {
+      const form = container.querySelector<HTMLFormElement>(selector);
+      if (form) {
+        formManager.createForm(form, container, AddressForm);
+      }
+    })
   }
 
   constructor (selector: HTMLFormElement|string, parent: HTMLElement) {

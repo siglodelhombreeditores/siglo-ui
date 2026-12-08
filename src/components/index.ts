@@ -6,6 +6,7 @@ export { Elemento } from "./elemento/elemento";
 export { ProxyElemento } from "./elemento/proxy-elemento";
 export { Form } from "./form/form";
 export { FormInput } from "./form/form-input";
+export { formManager } from "./form/form-manager";
 export { visiblePassword } from "./form/visible-password";
 export { BackdropMain } from "./loading/backdrop";
 export { Loading } from "./loading/loading";

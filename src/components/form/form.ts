@@ -1,12 +1,8 @@
 import { ProxyElemento } from "../elemento/proxy-elemento";
 import { FormInput } from "./form-input";
 import { loadingMain } from "../loading/loading-main";
+import { formDecorateSelectors } from "../../services/config/form";
 import type { FormInputValues } from "../../types/form";
-
-const decorateSelectors = {
-  validation : '.js-form-validation',
-  loading : '.js-form-loading',
-}
 
 export abstract class BaseForm extends ProxyElemento<HTMLFormElement> {
 
@@ -120,13 +116,13 @@ export abstract class BaseForm extends ProxyElemento<HTMLFormElement> {
     }
     if (this.submitDecorated) {
       let valid: boolean|null = null;
-      if (this.matches(decorateSelectors.validation)) {
+      if (this.matches(formDecorateSelectors.validation)) {
         valid = this.checkValidity();
       }
       if (valid === false) {
         e.preventDefault();
         e.stopPropagation();
-      } else if (this.matches(decorateSelectors.loading)) {
+      } else if (this.matches(formDecorateSelectors.loading)) {
         loadingMain.show();
       }
     }
