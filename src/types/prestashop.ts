@@ -1,4 +1,3 @@
-import type { UpdatedAddressFormEvent } from "./address";
 import type { FacetRequestResponse } from "./facets";
 import type { FormDataItem } from "./form";
 import type { UpdateProductEvent, UpdateProductResponse } from "./product";
@@ -13,7 +12,6 @@ export interface PrestashopEventMap {
   quickviewOpened: [],
   responsiveUpdate: [mobile: boolean];
   updateCart: [payload: EventUpdateCartPayload],
-  updatedAddressForm: [payload: UpdatedAddressFormEvent];
   updatedCart: [],
   updatedDeliveryForm: [],
   updatedProduct: [data: UpdateProductResponse, form: FormDataItem[]],

@@ -4,7 +4,6 @@ import { addressSelectors } from "../../services/config/address";
 import { events, eventTypes } from "../../services/event/events";
 import { ajax } from "../../services/fetch/ajax";
 import { errorToHandleErrorResp, prestashop } from "../../services/prestashop";
-import type { UpdatedAddressFormEvent } from "../../types/address";
 import { replaceElementWith } from "../../services/element/element";
 
 export class AddressForm extends BaseForm {
@@ -16,14 +15,6 @@ export class AddressForm extends BaseForm {
     document.querySelectorAll<HTMLElement>(container).forEach(container =>
       new AddressForm(selector, container)
     )
-  }
-
-  static registerUpdatedAddressForm() {
-    prestashop.on(events.updatedAddressForm, (event) => {
-      if (isUpdatedAddressFormEvent(event)) {
-        event.addressForm.replaceWithResponse(event.resp.address_form)
-      }
-    })
   }
 
   constructor (selector: HTMLFormElement|string, parent: HTMLElement) {
@@ -61,8 +52,7 @@ export class AddressForm extends BaseForm {
   private async post(data: { [k: string]: any }) {
     try {
       const resp = await ajax.post(this.refreshUrl, data);
-      const event: UpdatedAddressFormEvent = {addressForm: this, resp}
-      prestashop.emit(events.updatedAddressForm, event);
+      this.replaceWithResponse(resp.address_form);
     } catch (e) {
       prestashop.emit(events.handleError, {
         eventType: eventTypes.updateAddressForm,
@@ -79,18 +69,19 @@ export class AddressForm extends BaseForm {
     return this.stateSelect ? this.stateSelect : (this.stateSelect = new ProxySelect(addressSelectors.state));
   }
 
-  private replaceWithResponse(newAddressForm: string) {
-    const currentValues = this.getInputValues();
-    const parent = replaceElementWith(this.parent, newAddressForm);
-    const element = parent?.querySelector<HTMLFormElement>(addressSelectors.form)
-    if (parent && element) {
-      this.parent = parent;
-      this._element = element;
-      this.setInputValues(currentValues);
-      this.reconnectEvents();
+  private replaceWithResponse(newAddressForm?: any) {
+    if (newAddressForm && typeof newAddressForm === 'string') {
+      const currentValues = this.getInputValues();
+      const parent = replaceElementWith(this.parent, newAddressForm);
+      const element = parent?.querySelector<HTMLFormElement>(addressSelectors.form)
+      if (parent && element) {
+        this.parent = parent;
+        this._element = element;
+        this.setInputValues(currentValues);
+        this.reconnectEvents();
+      }
     }
   }
-
 }
 
 class ProxySelect extends ProxyElemento<HTMLSelectElement> {
@@ -99,6 +90,3 @@ class ProxySelect extends ProxyElemento<HTMLSelectElement> {
     return value ? parseInt(value) : null
   }
 }
-
-const isUpdatedAddressFormEvent = (event: unknown): event is UpdatedAddressFormEvent =>
-  typeof event === "object" && event !== null && "addressForm" in event && "resp" in event;
