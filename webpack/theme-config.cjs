@@ -139,6 +139,21 @@ class ThemeConfig {
   }
 
   /**
+   * @param {string} from
+   * @param {string} to
+   * @param {boolean|null} hash
+   * @param {object} options
+   * @returns {ThemeConfig}
+   */
+  copyPackageFiles(from, to, hash = null, options = {}) {
+    const extTemplate = this.#sheUpgrade.getCopyPluginExtTemplate();
+    const copyTo = path.join('..', to, '[path]' + this.webpackConfig.getDestinationFilename(extTemplate, hash));
+    const copyFrom = path.resolve(__dirname, '..', from);
+    this.webpackConfig.addCopyPattern(copyFrom, copyTo, options)
+    return this;
+  }
+
+  /**
    * @param {boolean|null} enabled
    * @returns {ThemeConfig}
    */

@@ -1,0 +1,28 @@
+.footer-payment-icons {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 16px;
+
+  span {
+    width: 100%;
+    text-align: center;
+  }
+  .pay-icon {
+    height: 1rem;
+    max-width: 1rem;
+  }
+
+  @include media-breakpoint-up(md) {
+    .pay-icon {
+      height: 2rem;
+      max-width: 2rem;
+    }
+    span {
+      width: auto;
+    }
+  }
+}
