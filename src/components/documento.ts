@@ -1,11 +1,13 @@
-import { eventTargetClosest } from "../services/event/event";
-
 type DelegatedHandler<Ev extends Event, De extends Element> = (this: De, ev: Ev, matched: De) => any;
+type MatchStrategy = 'closest' | 'matches';
+type Handler = DelegatedHandler<any, any>;
+type SelectorHandlers = Map<string, Set<Handler>>;
 
 class Documento {
   private readonly readyListeners: Array<() => void> = [];
   private domReady = false;
   private flushingReadyListeners = false;
+  private readonly handlers = new Map<string, Record<MatchStrategy, SelectorHandlers>>();
   private readonly closestHandlers: {[eventName: string]: {[selector: string]: Array<(...args: any[]) => any>}} = {}
 
   constructor() {
@@ -39,16 +41,16 @@ class Documento {
     type: K, selector: string, handler: DelegatedHandler<HTMLElementEventMap[K], De>
   ): this;
   onClosest<De extends Element = HTMLElement>(type: string, selector: string, handler: DelegatedHandler<Event, De>): this;
-  onClosest(type: string, selector: string, handler: DelegatedHandler<Event, any>): this {
-    if (typeof this.closestHandlers[type] === 'undefined') {
-      this.closestHandlers[type] = {[selector]: [handler]};
-      document.addEventListener(type, event => this.closestEventHandler(event));
-    } else if (typeof this.closestHandlers[type][selector] === 'undefined') {
-      this.closestHandlers[type][selector] = [handler];
-    } else if (!this.closestHandlers[type][selector].reduce((h, i) => h ? h : i === handler, false)) {
-      this.closestHandlers[type][selector].push(handler);
-    }
-    return this;
+  onClosest(type: string, selector: string, handler: Handler): this {
+    return this.register('closest', type, selector, handler);
+  }
+
+  onMatches<K extends keyof HTMLElementEventMap, De extends Element = HTMLElement>(
+    type: K, selector: string, handler: DelegatedHandler<HTMLElementEventMap[K], De>
+  ): this;
+  onMatches<De extends Element = HTMLElement>(type: string, selector: string, handler: DelegatedHandler<Event, De>): this;
+  onMatches(type: string, selector: string, handler: Handler): this {
+    return this.register('matches', type, selector, handler);
   }
 
   on<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): this;
@@ -76,13 +78,45 @@ class Documento {
     }
   }
 
-  private closestEventHandler(e: Event) {
-    const eventType = e.type!;
-    for (const selector in this.closestHandlers[eventType]) {
-      const closest = eventTargetClosest(e.target, selector);
+
+  private register(strategy: MatchStrategy, type: string, selector: string, handler: Handler): this {
+    let eventHandlers = this.handlers.get(type);
+    if (!eventHandlers) {
+      eventHandlers = {closest: new Map(), matches: new Map()};
+      this.handlers.set(type, eventHandlers);
+      document.addEventListener(type, event => this.eventHandler(event));
+    }
+    const selectorHandlers = eventHandlers[strategy];
+    let handlers = selectorHandlers.get(selector);
+    if (!handlers) {
+      handlers = new Set();
+      selectorHandlers.set(selector, handlers);
+    }
+    handlers.add(handler);
+    return this;
+  }
+
+  private eventHandler(event: Event): void {
+    const target = event.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
+    const eventHandlers = this.handlers.get(event.type);
+    if (!eventHandlers) {
+      return;
+    }
+    for (const [selector, handlers] of eventHandlers.closest) {
+      const closest = target.closest(selector);
       if (closest) {
-        for (const listener of this.closestHandlers[eventType][selector]) {
-          listener(e, closest);
+        for (const handler of handlers) {
+          handler.call(closest, event, closest);
+        }
+      }
+    }
+    for (const [selector, handlers] of eventHandlers.matches) {
+      if (target.matches(selector)) {
+        for (const handler of handlers) {
+          handler.call(target, event, target);
         }
       }
     }

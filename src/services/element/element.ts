@@ -29,6 +29,34 @@ export function elementInsideOf(child: Node | null, ...parents: (Node | null)[])
   return !!child && parents.some(parent => parent?.contains(child));
 }
 
+export function getSiblingsNext<T extends Element>(elem: T | null, selector?: string): T[] {
+  const siblings: T[] = [];
+  if (!elem) return siblings;
+
+  let next = elem.nextElementSibling as T | null;
+  while (next) {
+    if (!selector || next.matches(selector)) {
+      siblings.push(next);
+    }
+    next = next.nextElementSibling as T | null;
+  }
+
+  return siblings;
+}
+
+export function getSiblingsPrevious<T extends Element>(elem: T | null): T[] {
+  const siblings: T[] = [];
+  if (!elem) return siblings;
+
+  let prev = elem.previousElementSibling as T | null;
+  while (prev) {
+    siblings.unshift(prev); // keep in document order
+    prev = prev.previousElementSibling as T | null;
+  }
+
+  return siblings;
+}
+
 export function htmlClasses(...args: (string | { [key: string]: boolean })[]): string {
   const activeClasses: string[] = [];
 

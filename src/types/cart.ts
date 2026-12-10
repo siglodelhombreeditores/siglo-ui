@@ -26,4 +26,16 @@ export type CartUpdateErrorResponse = {
   cartAction?: string,
   reason?: DOMStringMap,
   resp?: any;
-}
+};
+
+export type CartViewResponse = {
+  cart_detailed_totals: string,
+  cart_summary_items_subtotal: string,
+  cart_summary_subtotals_container: string,
+  cart_summary_products: string,
+  cart_summary_totals: string,
+  cart_detailed_actions: string,
+  cart_voucher: string,
+  cart_detailed: string,
+  cart_summary_top: string,
+};

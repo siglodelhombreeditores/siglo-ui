@@ -1,9 +1,12 @@
 import type { PrestashopEventMap } from '../../types/prestashop';
 
 export const events = {
+  changedCheckoutStep: 'changedCheckoutStep',
   handleError: 'handleError',
+  orderConfirmationErrors: 'orderConfirmationErrors',
   quickviewOpened: 'quickviewOpened',
   responsiveUpdate: "responsiveUpdate",
+  termsUpdated: 'termsUpdated',
   updateCart: 'updateCart',
   updatedCart: 'updatedCart',
   updatedDeliveryForm: 'updatedDeliveryForm',
@@ -27,6 +30,8 @@ export const eventTypes = {
   addProductToCart: 'addProductToCart',
   clickQuickView: 'clickQuickView', // theme classic
   updateAddressForm: 'updateAddressForm',
+  updateCart: 'updateCart',
+  updateDeliveryOptions: 'updateDeliveryOptions',
   updateProductInCart: 'updateProductInCart',
   updateProductQuantityInCart: 'updateProductQuantityInCart',
   updatedProductCombination: 'updatedProductCombination',

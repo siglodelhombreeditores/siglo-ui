@@ -8,12 +8,15 @@ export type HandleErrorResp = { errors?: string[] | string; [k: string]: any };
 export type HandleErrorPayload = {eventType?: string; resp?: HandleErrorResp};
 
 export interface PrestashopEventMap {
+  changedCheckoutStep: [payoload: { event: Event }],
   handleError: [payload: HandleErrorPayload],
+  orderConfirmationErrors: [payload: { resp: {cartUrl: string}, paymentObject?: any}],
   quickviewOpened: [],
   responsiveUpdate: [mobile: boolean];
+  termsUpdated: [payoload: { isChecked: boolean }],
   updateCart: [payload: EventUpdateCartPayload],
-  updatedCart: [],
-  updatedDeliveryForm: [],
+  updatedCart: [payload?: { eventType: string; resp: any }],
+  updatedDeliveryForm: [payload?: { dataForm: FormDataItem[]; deliveryOption: HTMLElement|null; resp: any }],
   updatedProduct: [data: UpdateProductResponse, form: FormDataItem[]],
   updatedProductList: [payload: {data: FacetRequestResponse, trigger?: HTMLElement|null}],
   updateProduct: [payload: UpdateProductEvent],

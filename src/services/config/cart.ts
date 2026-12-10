@@ -15,6 +15,15 @@ const cartSelectors = {
   overview: '.cart-overview',
   promoCode: '#promo-code',
   productCustomizationId: '#product_customization_id, .js-product-customization-id',
+  cart_detailed: '.js-cart',
+  cart_detailed_totals: '.js-cart-detailed-totals',
+  cart_summary_items_subtotal: '.cart-summary-items-subtotal, .js-cart-summary-items-subtotal',
+  cart_summary_subtotals_container: '.cart-summary-subtotals-container, .js-cart-summary-subtotals-container',
+  cart_summary_products: '.cart-summary-products, .js-cart-summary-products',
+  cart_summary_totals: '.cart-summary-totals, .js-cart-summary-totals',
+  cart_detailed_actions: '.cart-detailed-actions, .js-cart-detailed-actions',
+  cart_voucher: '.cart-voucher, .js-cart-voucher',
+  cart_summary_top: '.cart-summary-top, .js-cart-summary-top',
 };
 
 const cartConfig = {

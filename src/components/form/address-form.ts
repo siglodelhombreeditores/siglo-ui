@@ -53,7 +53,7 @@ export class AddressForm extends BaseForm {
     return this;
   }
 
-  private async post(data: { [k: string]: any }) {
+  protected async post(data: { [k: string]: any }) {
     try {
       const resp = await ajax.post(this.refreshUrl, data);
       this.replaceWithResponse(resp.address_form);

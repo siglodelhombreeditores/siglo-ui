@@ -1,3 +1,5 @@
+export { CheckoutAddressForm } from "./checkout/address-form";
+export { StepsAccordion } from "./checkout/steps-accordion";
 export { summary } from "./checkout/summary";
 export { AddressForm } from "./form/address-form";
 export { Combobox } from "./form/combobox";

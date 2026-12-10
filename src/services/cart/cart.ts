@@ -1,10 +1,10 @@
+import { CartPreview } from "../../components/cart-preview";
 import { CartUpdateEvent } from "./cart-update-event";
 import { events, eventTypes } from "../event/events";
 import { ajax } from "../fetch/ajax";
 import { errorToHandleErrorResp, prestashop } from "../prestashop";
 import { camelize } from "../string";
 import type { CartUpdateEmitResponse, CartUpdateErrorResponse, CartUpdateResponse } from "../../types/cart";
-import { CartPreview } from "../../components/cart-preview";
 
 const updateCartHandlers: Array<(event: CartUpdateEvent) => void|Promise<any>> = [];
 

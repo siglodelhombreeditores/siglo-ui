@@ -35,8 +35,12 @@ class FormManager {
   decorateForms() {
     const formsDecorateSelector = Object.values(formDecorateSelectors).join(', ');
     for (const form of document.querySelectorAll<HTMLFormElement>(formsDecorateSelector)) {
-      this.createForm(form).decorateSubmission();
+      this.decorateForm(form);
     }
+  }
+
+  decorateForm(form: HTMLFormElement) {
+    this.createForm(form).decorateSubmission();
   }
 }
 
