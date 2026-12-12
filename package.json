@@ -71,7 +71,6 @@
     "@types/bootstrap": ">=5.0.0",
     "@types/dropzone": "^5.7.9",
     "@types/jquery": "^3.5.34",
-    "@types/js-cookie": "^3.0.6",
     "@types/nouislider": "^9.0.10",
     "@types/typeahead.js": "^0.11.6",
     "assets-webpack-plugin": "^7.0.0",
@@ -115,7 +114,6 @@
     "@types/dropzone": "^5.7.9",
     "@types/events": "^3.0.3",
     "@types/jquery": "^3.5.34",
-    "@types/js-cookie": "^3.0.6",
     "@types/nouislider": "^9.0.10",
     "@types/typeahead.js": "^0.11.6"
   }

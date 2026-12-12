@@ -1,5 +1,5 @@
-import Cookies from 'js-cookie'
 import { Popup } from "./popup";
+import { getCookie, setCookie } from "../../services/cookie";
 
 export function usePopup(selector: string = '#siglo-popup') {
   const popupElement = document.querySelector<HTMLElement>(selector);
@@ -14,8 +14,8 @@ function shouldShowPopup(popupElement: HTMLElement|null): popupElement is HTMLEl
     const popupName = popupElement.dataset.name ?? '';
     const popupCookie = popupElement.dataset.cookie ?? '';
     show = !(popupElement.dataset.cookieEnabled === '1')
-    if (!show && Cookies.get(popupName) !== popupCookie) {
-      Cookies.set(popupName, popupCookie);
+    if (!show && getCookie(popupName) !== popupCookie) {
+      setCookie(popupName, popupCookie);
       show = true
     }
     // comparamos fecha por si smarty cache no se ha actualizado
