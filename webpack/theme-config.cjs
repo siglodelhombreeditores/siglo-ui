@@ -94,10 +94,19 @@ class ThemeConfig {
   }
 
   /**
+   * @param {string} silenceDeprecations
+   * @returns {ThemeConfig}
+   */
+  silenceSassDeprecations(...silenceDeprecations) {
+    this.webpackConfig.silenceSassDeprecations(...silenceDeprecations);
+    return this;
+  }
+
+  /**
    * @returns {ThemeConfig}
    */
   addResolveUrlLoader() {
-    this.webpackConfig.addLoaderOptions('resolve-url-loader', {sourceMap: !this.webpackConfig.isProduction});
+    this.webpackConfig.addResolveUrlLoader();
     return this;
   }
 

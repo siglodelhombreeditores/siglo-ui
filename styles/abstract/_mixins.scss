@@ -1,0 +1,9 @@
+@mixin siglo-media-up($min) {
+  @if $min == 0 or $min == null {
+    @content;
+  } @else {
+    @media (min-width: $min) {
+      @content;
+    }
+  }
+}

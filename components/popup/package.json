@@ -1,0 +1,4 @@
+{
+  "main": "../../src/components/popup/index.ts",
+  "types": "../../src/components/popup/index.ts"
+}

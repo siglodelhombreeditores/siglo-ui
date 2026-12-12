@@ -1,4 +1,4 @@
-import type { FormDataItem } from "../types/form";
+import type { FormControl, FormDataItem } from "../types/form";
 
 export function appendInput(form: HTMLFormElement, type: string, name: string, value: string) {
   const input = document.createElement('input');
@@ -15,11 +15,35 @@ export function checkValidity(formElement: HTMLFormElement) {
   return valid;
 }
 
+export function getFormFieldValue(elements: HTMLFormControlsCollection, name: string): string | null {
+  const el = elements.namedItem(name);
+
+  // Multiple controls sharing a name (e.g. radio group)
+  if (el instanceof RadioNodeList) {
+    return el.value;
+  }
+
+  if (!isFormControl(el)) {
+    return null; // missing, or a non-value element (button, fieldset, etc.)
+  }
+
+  // Unchecked checkboxes/radios shouldn't contribute a value
+  if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")) {
+    return el.checked ? el.value : null;
+  }
+
+  return el.value;
+}
+
 export function getSelectOptions(select: HTMLSelectElement): {value: string, label: string}[] {
   return Array.from(select.options, option => ({
     value: option.value,
     label: option.textContent ? option.textContent.trim() : ''
   }));
+}
+
+function isFormControl(el: unknown): el is FormControl {
+  return (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement);
 }
 
 export const normalizeForm = <T = {[k: string]: any}>(form: HTMLFormElement, filter?: string[], defaults?: {[k: string]: any}): T => {

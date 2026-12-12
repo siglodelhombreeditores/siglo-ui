@@ -1,0 +1,48 @@
+@import "../abstract/variables";
+@import "../abstract/mixins";
+
+.siglo-popup {
+  &.image {
+    // completamente centrado
+    height: 100%;
+    display: flex !important;
+    &.hidden {
+      display: none !important;
+    }
+  }
+
+  // compatibilidad con preview en admin boton cerrar contiene &times; en front no es necesario, escondemos
+  .modal-header .btn-close {
+    color: transparent;
+  }
+
+  &.image {
+    .modal-content {
+      padding: 0;
+      .modal-body {
+        padding: 0;
+        img {
+          width: 100%;
+        }
+      }
+    }
+  }
+
+  .fancybox-close {
+    display: none;
+    @include siglo-media-up($siglo-breakpoint-sm) {
+      display: block;
+      background-image: url('../../images/fancybox-sprite.png');
+      position: absolute;
+      top: -18px;
+      right: -18px;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      z-index: 8040;
+      opacity: 1;
+      background-color: transparent;
+      border: none;
+    }
+  }
+}

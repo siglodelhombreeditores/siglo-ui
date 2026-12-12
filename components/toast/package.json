@@ -1,0 +1,4 @@
+{
+  "main": "../../src/components/toast/index.ts",
+  "types": "../../src/components/toast/index.ts"
+}

@@ -146,6 +146,23 @@ class WebpackConfig {
   }
 
   /**
+   * @returns {this}
+   */
+  addResolveUrlLoader() {
+    this.addLoaderOptions('resolve-url-loader', {sourceMap: !this.isProduction});
+    return this;
+  }
+
+  /**
+   * @param {string} silenceDeprecations
+   * @returns {this}
+   */
+  silenceSassDeprecations(...silenceDeprecations) {
+    this.addLoaderOptions('sass-loader', { sassOptions: { silenceDeprecations }});
+    return this;
+  }
+
+  /**
    * @param {object} rule
    * @returns {this}
    */

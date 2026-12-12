@@ -1,5 +1,5 @@
 import { BaseElemento, type DelegatedHandler, type OnHandlerEntry } from './base-elemento';
-import { elementFromString } from "../../services";
+import { elementFromString } from "../../services/element/element";
 
 interface RegisteredListener {
   type: string;

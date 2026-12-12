@@ -1,0 +1,5 @@
+$siglo-breakpoint-sm: if(
+  global-variable-exists(grid-breakpoints),
+  map-get($grid-breakpoints, sm),
+  666px
+) !default;
