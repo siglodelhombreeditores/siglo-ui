@@ -5,6 +5,7 @@ const confirmationSelector = '#payment-confirmation button, .js-payment-confirma
 const currentStepToken = 'js-current-step';
 const deliveryFormSelector = '#js-deliver';
 const checkoutSelectors = {
+  actionsButtons: '.js-back, .js-edit-addresses, .js-edit-shipping',
   additionalInformaton: '.js-additional-information',
   cartPaymentStepRefresh: '.js-cart-payment-step-refresh',
   conditions: conditionsSelector,
@@ -25,6 +26,14 @@ const checkoutSelectors = {
   stepTitle: '.js-step-title',
   summary: '#js-checkout-summary',
   termsCheckbox: '.js-conditions-to-approve input[name="conditions_to_approve[terms-and-conditions]"]',
+  stepsProgress: {
+    stepDesktop: '.js-step-item',
+    stepMobile: '.checkout__steps__step',
+    stepMobileShown: '.checkout__steps__step:not(.d-none)',
+    progressRing: '.progress-ring',
+    progressRingCircle: '.progress-ring__circle',
+    progressRingText: '.progress-ring text',
+  },
 }
 
 const checkoutConfig = {

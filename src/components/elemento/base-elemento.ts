@@ -61,6 +61,11 @@ export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
     }
   }
 
+  get previousElementSibling(): Element|null {
+    const element = this.element();
+    return element ? element.previousElementSibling : null;
+  }
+
   setParent(parent: Element | BaseElemento<any> | null): this {
     this.parent = parent
     return this
@@ -231,6 +236,10 @@ export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
   matches(selectors: string): boolean {
     const element = this.element();
     return element ? element.matches(selectors) : false;
+  }
+
+  click() {
+    this.element()?.click()
   }
 
   /** Shared lookup + caching. Returns null if not found. */
