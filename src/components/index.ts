@@ -1,7 +1,10 @@
 export { CheckoutAddressForm } from "./checkout/address-form";
+export { CheckoutPayment } from "./checkout/checkout-payment";
+export { paypalWrapper } from "./checkout/paypal-wrapper";
 export { StepsAccordion } from "./checkout/steps-accordion";
 export { StepsProgress } from "./checkout/steps-progress";
 export { summary } from "./checkout/summary";
+export { WompiWidget } from "./checkout/wompi-widget";
 export { AddressForm } from "./form/address-form";
 export { Combobox } from "./form/combobox";
 export { CustomerForm } from "./form/customer-form";

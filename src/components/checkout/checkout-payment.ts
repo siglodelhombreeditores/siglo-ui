@@ -1,60 +1,69 @@
 /**
  * basedon themes/_core/js/checkout-payment.js
  */
-import { loadingMain } from "../../components/loading/loading-main";
-import { getCheckoutSelectors } from "../config/checkout";
-import { events } from "../event/events";
-import { ajax } from '../fetch/ajax';
-import { prestashop } from "../prestashop";
+import { loadingMain } from "../loading/loading-main";
+import { getCheckoutSelectors } from "../../services/config/checkout";
+import { events } from "../../services/event/events";
+import { ajax } from '../../services/fetch/ajax';
+import { prestashop } from "../../services/prestashop";
+import { EventDispatcher } from "../../services/event/event-dispatcher";
 
 export class CheckoutPayment {
+  private static initialiazed: boolean = false;
   private static _instance: CheckoutPayment;
+  private modules: string[]|false = false;
+  private dispatcher: EventDispatcher = new EventDispatcher();
 
-  static init(): CheckoutPayment {
-    return CheckoutPayment._instance ? CheckoutPayment._instance : CheckoutPayment._instance = new CheckoutPayment();
+  static init(): void {
+    if (!CheckoutPayment.initialiazed) {
+      CheckoutPayment.initialiazed = true;
+      const instance = CheckoutPayment.instance();
+      prestashop.on(events.orderConfirmationErrors, ({ resp }) => {
+        if (resp.cartUrl !== '') {
+          location.href = resp.cartUrl;
+        }
+      });
+      const checkoutSelectors= getCheckoutSelectors();
+      document.addEventListener('change', event => {
+        if (event.target instanceof Element) {
+          const isConditions = event.target.matches(checkoutSelectors.conditionsCheckboxes);
+          const isPaymentOption = event.target.matches(checkoutSelectors.inputPaymentOption);
+          if (isConditions || isPaymentOption) {
+            instance.toggleOrderButton();
+            instance.dispatcher.dispatchOwner(event.target, isConditions ? 'conditionsChange' : 'paymentOptionChange', event);
+          }
+        }
+      });
+      // call toggle once on init to handle situation where everything
+      // is already ok (like 0 price order, payment already preselected and so on)
+      instance.toggleOrderButton();
+
+      document.addEventListener('click', event => {
+        if (event.target instanceof Element) {
+          if (event.target.closest(checkoutSelectors.confimationButton)) {
+            instance.confirm();
+          } else {
+            const paymentOption = !event.target.matches(checkoutSelectors.inputPaymentOption)
+              ? event.target.closest(checkoutSelectors.paymentOption)
+              : null;
+            paymentOption?.querySelector<HTMLInputElement>(checkoutSelectors.inputPaymentOption)?.click();
+          }
+        }
+      });
+
+      if (!instance.getSelectedOption()) {
+        instance.collapseOptions();
+      }
+
+      // payment link terminos redireccione a nueva pestaña
+      document.querySelectorAll('.js-terms a').forEach(
+        element => element.setAttribute('target', '_blank')
+      )
+    }
   }
 
-  constructor() {
-    prestashop.on(events.orderConfirmationErrors, ({ resp }) => {
-      if (resp.cartUrl !== '') {
-        location.href = resp.cartUrl;
-      }
-    });
-    const checkoutSelectors = getCheckoutSelectors();
-    const body = document.querySelector('body') as HTMLBodyElement;
-
-    body.addEventListener('change', (event) => {
-      if (event.target instanceof Element && (
-        event.target.matches(checkoutSelectors.conditionsCheckboxes) ||
-        event.target.matches(checkoutSelectors.inputPaymentOption))) {
-        this.toggleOrderButton();
-      }
-    });
-    // call toggle once on init to handle situation where everything
-    // is already ok (like 0 price order, payment already preselected and so on)
-    this.toggleOrderButton();
-
-    body.addEventListener('click', (event) => {
-      if (event.target instanceof Element) {
-        if (event.target.closest(checkoutSelectors.confimationButton)) {
-          this.confirm();
-        } else {
-          const paymentOption = !event.target.matches(checkoutSelectors.inputPaymentOption)
-            ? event.target.closest(checkoutSelectors.paymentOption)
-            : null;
-          paymentOption?.querySelector<HTMLInputElement>(checkoutSelectors.inputPaymentOption)?.click();
-        }
-      }
-    });
-
-    if (!this.getSelectedOption()) {
-      this.collapseOptions();
-    }
-
-    // payment link terminos redireccione a nueva pestaña
-    document.querySelectorAll('.js-terms a').forEach(
-      element => element.setAttribute('target', '_blank')
-    )
+  static instance(): CheckoutPayment {
+    return CheckoutPayment._instance ? CheckoutPayment._instance : CheckoutPayment._instance = new CheckoutPayment();
   }
 
   collapseOptions() {
@@ -183,6 +192,47 @@ export class CheckoutPayment {
     }
   }
 
+  getModules(): string[] {
+    return this.modules === false
+      ? this.modules = Array.from(this.getRadios()).map(radio => radio.dataset.moduleName ?? '')
+      : this.modules
+  }
+
+  hasModule(moduleName: string) {
+    return this.getModules().includes(moduleName)
+  }
+
+  hasModuleUnique(moduleName: string) {
+    return this.hasModule(moduleName) && this.getModules().length === 1
+  }
+
+  querySelector<K extends keyof HTMLElementTagNameMap>(selectors: K): HTMLElementTagNameMap[K] | null;
+  querySelector<T extends Element = Element>(selectors: string): T | null;
+  querySelector(selectors: string): Element | null {
+    const element = document.querySelector<HTMLElement>(getCheckoutSelectors().paymentStep);
+    return element?.querySelector(selectors) ?? null;
+  }
+
+  getPaymentConfirmation(): HTMLElement|null {
+    return this.querySelector(getCheckoutSelectors().paymentConfirmation);
+  }
+
+  getPaymentAdditionalInformation(moduleName: string) {
+    for (const radio of this.getRadios()) {
+      if (radio.dataset.moduleName === moduleName) {
+        return document.querySelector<HTMLElement>(`#${radio.id}-additional-information`)
+      }
+    }
+    return null
+  }
+
+  onConditionsChange(listener: (this: HTMLInputElement, e: Event) => void) {
+    this.dispatcher.add('conditionsChange', listener);
+  }
+  onPaymentOptionChange(listener: (this: HTMLInputElement, e: Event) => void) {
+    this.dispatcher.add('paymentOptionChange', listener);
+  }
+
   private setElementDisplay(selector: string|HTMLElement|null, display: 'none'|'block') {
     if (selector) {
       const element = typeof selector == 'string' ? document.querySelector(selector) as HTMLElement : selector;
@@ -190,5 +240,10 @@ export class CheckoutPayment {
         element.style.display = display;
       }
     }
+  }
+
+  private getRadios() {
+    const selectors = getCheckoutSelectors();
+    return document.querySelectorAll<HTMLInputElement>(selectors.paymentStep + ' ' + selectors.paymentInputOption)
   }
 }

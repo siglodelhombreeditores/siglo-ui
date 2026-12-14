@@ -1,3 +1,4 @@
+import { addUpdateCartHandler } from "../cart/cart";
 import { CartUpdateEvent } from "../cart/cart-update-event";
 import { getCartSelectors } from "../config/cart";
 import { getCheckoutSelectors } from "../config/checkout";
@@ -6,6 +7,8 @@ import { ajax } from "../fetch/ajax";
 import { getRequestParameter } from "../window";
 import type { CartViewResponse } from "../../types/cart";
 import { errorToHandleErrorResp, prestashop } from "../prestashop";
+
+export const bindCheckoutUpdateCartHandler = () => addUpdateCartHandler(checkoutUpdateCartHandler);
 
 /**
  * based on themes/_core/js/cart.js prestashop.on('updateCart', (event) => {

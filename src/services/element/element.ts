@@ -29,6 +29,9 @@ export function elementInsideOf(child: Node | null, ...parents: (Node | null)[])
   return !!child && parents.some(parent => parent?.contains(child));
 }
 
+export const elementIsVisible = (element: HTMLElement): boolean =>
+  element.offsetWidth > 0 || element.offsetHeight > 0 || element.getClientRects().length > 0;
+
 export function getSiblingsNext<T extends Element>(elem: T | null, selector?: string): T[] {
   const siblings: T[] = [];
   if (!elem) return siblings;

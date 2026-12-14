@@ -34,6 +34,9 @@ export class EventDispatcher<T = (...args: any[]) => any> {
   dispatch(eventName: string, ...args: any[]) {
     this.get(eventName).forEach(listener => (listener as (...args: any[]) => any).apply(this.owner, args))
   }
+  dispatchOwner(owner: any, eventName: string, ...args: any[]) {
+    this.get(eventName).forEach(listener => (listener as (...args: any[]) => any).apply(owner, args))
+  }
 
   dispatchAdded(eventName: string, ...args: any[]) {
     if (this.has(eventName)) {

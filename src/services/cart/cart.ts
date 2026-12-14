@@ -153,7 +153,7 @@ function handleFetchError(resp: any, eventType: string, cartAction?: string) {
   return new CartError(errorMsg, true, resp)
 }
 
-function emitUpdateCart(resp: CartUpdateEmitResponse|null = null, dataset: DOMStringMap|null = null) {
+export function emitUpdateCart(resp: CartUpdateEmitResponse|null = null, dataset: DOMStringMap|null = null) {
   const response: CartUpdateEmitResponse = {resp: resp || {}}
   // _core/cart.js necesita
   if (!response.resp.cart) {
