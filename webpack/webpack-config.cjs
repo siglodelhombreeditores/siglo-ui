@@ -65,7 +65,7 @@ class WebpackConfig {
       },
     }
     this.loaderOptionsCustom = {};
-    this.miniCssExtractPlugin = this.#requireResolve("mini-css-extract-plugin");
+    this.miniCssExtractPlugin = this.requireResolve("mini-css-extract-plugin");
     this.enableCheckTypescriptTypes = false;
     this.dependencies = [];
     this.#shouldSplitEntryChunks = false;
@@ -446,7 +446,7 @@ class WebpackConfig {
       plugins.push(customPlugin);
     }
     if (this.#copyPatterns.length) {
-      const CopyPlugin = this.#requireResolve("copy-webpack-plugin");
+      const CopyPlugin = this.requireResolve("copy-webpack-plugin");
       plugins.push(new CopyPlugin({patterns: this.#copyPatterns}));
     }
 
@@ -455,7 +455,7 @@ class WebpackConfig {
     )));
 
     if (this.#useManifestPlugin) {
-      const { WebpackManifestPlugin, getCompilerHooks } = this.#requireResolve('webpack-manifest-plugin');
+      const { WebpackManifestPlugin, getCompilerHooks } = this.requireResolve('webpack-manifest-plugin');
       plugins.push(manifestPlugin(WebpackManifestPlugin));
       plugins.push(manifestModifierPlugin(getCompilerHooks));
     }
@@ -467,7 +467,7 @@ class WebpackConfig {
       plugins.push(new StyleEntriesCleaner(styleEntries))
     }
     if (this.enableCheckTypescriptTypes) {
-      const ForkTsCheckerWebpackPlugin = this.#requireResolve("fork-ts-checker-webpack-plugin");
+      const ForkTsCheckerWebpackPlugin = this.requireResolve("fork-ts-checker-webpack-plugin");
       let options = typeof this.enableCheckTypescriptTypes === 'object' ? this.enableCheckTypescriptTypes : {};
       if (this.sharedNodeModules) {
         options = deepMerge({typescript: {configOverwrite: {compilerOptions: {
@@ -478,7 +478,7 @@ class WebpackConfig {
       plugins.push(new ForkTsCheckerWebpackPlugin(options));
     }
     if (this.#useNotifier) {
-      const WebpackNotifier = this.#requireResolve('webpack-notifier'); // eslint-disable-line
+      const WebpackNotifier = this.requireResolve('webpack-notifier'); // eslint-disable-line
       plugins.push(new WebpackNotifier(this.#notifierOptions));
     }
     return plugins;
@@ -488,7 +488,7 @@ class WebpackConfig {
    * @param {object[]} plugins
    */
   _buildAssetsPlugin(plugins) {
-    const AssetsPlugin = this.#requireResolve("assets-webpack-plugin");
+    const AssetsPlugin = this.requireResolve("assets-webpack-plugin");
     plugins.push(new AssetsPlugin({
       path: this.getOutputPath(),
       filename: 'entrypoints.json',
@@ -544,7 +544,7 @@ class WebpackConfig {
     return this;
   }
 
-  #requireResolve(name) {
+  requireResolve(name) {
     return this.roots.length ? require(require.resolve(name, { paths: this.roots })) : require(name);
   }
 }

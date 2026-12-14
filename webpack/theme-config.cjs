@@ -163,6 +163,34 @@ class ThemeConfig {
   }
 
   /**
+   * @param {string} to
+   * @returns {ThemeConfig}
+   */
+  copyPackageImages(to = 'img') {
+    return this.copyPackageFiles(
+      'images', to, null, {globOptions: {ignore: ["**/footer-payment-icons.svg"]}}
+    );
+  }
+
+  /**
+   * @param {string} to
+   * @param {boolean} optimize
+   * @returns {ThemeConfig}
+   */
+  copyFooterPaymentIcons(to = 'img', optimize = true) {
+    let options = {};
+    if (optimize) {
+      const { optimize } = this.webpackConfig.requireResolve('svgo');
+      const svgoConfig = require('./svgo.config.cjs');
+      options = {
+        transform: content => optimize(content.toString(), {...svgoConfig}).data
+      }
+    }
+    this.copyPackageFiles('images/footer-payment-icons.svg', to, null, options);
+    return this;
+  }
+
+  /**
    * @param {boolean|null} enabled
    * @returns {ThemeConfig}
    */

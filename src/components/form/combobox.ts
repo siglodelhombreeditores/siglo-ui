@@ -1,6 +1,6 @@
 import { buildSvgIcon } from "../../services/element/element";
 import { elementCreate } from "../../services/element/element-create";
-import { eventTargetMatches } from "../../services/event/event";
+import { eventTargetClosest } from "../../services/event/event";
 import { getSelectOptions } from "../../services/form";
 import { ProxyElemento } from "../elemento/proxy-elemento";
 import { EventDispatcher } from "../../services/event/event-dispatcher";
@@ -142,7 +142,7 @@ export class Combobox extends ProxyElemento<HTMLDivElement> {
           if (this.selectButton.contains(target)) {
             this.toggleDropdown()
           } else {
-            const option = eventTargetMatches<HTMLDivElement>(e, '.combobox-option');
+            const option = eventTargetClosest<HTMLDivElement>(target, '.combobox-option');
             if (option) {
               this.selectOption(option.dataset.value!)
             }

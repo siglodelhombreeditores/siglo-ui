@@ -18,7 +18,7 @@ export { createDateFromString } from "./date";
 export { buildSvgIcon, datify, elementAppendChild, elementFromString, htmlClasses, stringToNodeArray } from "./element/element";
 export { elementCreate } from "./element/element-create";
 export { events, eventTypes } from "./event/events";
-export { eventCurrentTargetMatches, eventTargetMatches, eventTargetClosest } from "./event/event";
+export { eventTargetClosest, eventTargetMatches } from "./event/event";
 export { EventDispatcher } from "./event/event-dispatcher";
 export { isProductDetailAddToCartButton, productDetailInit } from "./product/product-detail";
 export { getProductMiniatureIds, productMiniatureClickHandler } from "./product/product-miniature";

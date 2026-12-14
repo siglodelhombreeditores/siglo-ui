@@ -239,7 +239,12 @@ export abstract class BaseElemento<E extends HTMLElement = HTMLElement> {
   }
 
   click() {
-    this.element()?.click()
+    this.element()?.click();
+  }
+
+  connect(): this {
+    this.resolve();
+    return this;
   }
 
   /** Shared lookup + caching. Returns null if not found. */
