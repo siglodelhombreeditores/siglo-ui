@@ -1,5 +1,5 @@
 // basedon https://github.com/PrestaShop/hummingbird/blob/develop/src/js/modules/facetedsearch/index.ts
-import noUiSlider, { type Options } from 'nouislider';
+import noUiSlider, { type API, type Options } from 'nouislider';
 import wNumb from 'wnumb';
 import { getRangeSliderSelectors } from "../services/config/range-slider";
 import { EventDispatcher } from "../services/event/event-dispatcher";
@@ -45,7 +45,7 @@ export class RangeSlider {
     const sliderValues = this.container.dataset.sliderValues ? JSON.parse(this.container.dataset.sliderValues) : null;
     this.value = Array.isArray(sliderValues) ? this.parseRangeValues(sliderValues) : [this.min, this.max];
 
-    let noUiSliderInstance: noUiSlider.noUiSlider|undefined = (container as any).noUiSlider;
+    let noUiSliderInstance: API|undefined = (container as any).noUiSlider;
     const noUiSliderOptions = this.buildNoUiSliderOptions(!noUiSliderInstance);
     if (!noUiSliderInstance) {
       noUiSliderInstance = noUiSlider.create(container, noUiSliderOptions);
@@ -53,14 +53,14 @@ export class RangeSlider {
       noUiSliderInstance.updateOptions(noUiSliderOptions, true);
     }
 
-    noUiSliderInstance.on('set', (values: string[]) => this.changeHandler(values));
+    noUiSliderInstance.on('set', values => this.changeHandler(values));
   }
 
   onChange(listener: ChangeListener) {
     this.dispatcher.add('change', listener);
   }
 
-  private changeHandler(values: string[]) {
+  private changeHandler(values: (string|number)[]) {
     const [prevMin, prevMax] = this.value;
     this.value = this.parseRangeValues(values);
     if (this.value[0] !== prevMin || this.value[1] !== prevMax) {
