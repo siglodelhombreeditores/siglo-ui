@@ -8,21 +8,24 @@ import { errorToHandleErrorResp, prestashop } from "../../services/prestashop";
 import { replaceElementWith } from "../../services/element/element";
 
 export class AddressForm extends BaseForm {
-  declare parent: HTMLElement;
+  private container: HTMLElement;
+  private containerIsChild: boolean = false;
   private countrySelect: ProxySelect|null = null;
   private stateSelect: ProxySelect|null = null;
 
-  static initAll(container = addressSelectors.container, selector = addressSelectors.form) {
-    document.querySelectorAll<HTMLElement>(container).forEach(container => {
-      const form = container.querySelector<HTMLFormElement>(selector);
+  static initAll(containerSelector = addressSelectors.container, formSelector = addressSelectors.form) {
+    document.querySelectorAll<HTMLElement>(containerSelector).forEach(container => {
+      const form = container.querySelector<HTMLFormElement>(formSelector);
       if (form) {
         formManager.createForm(form, container, AddressForm);
       }
     })
   }
 
-  constructor (selector: HTMLFormElement|string, parent: HTMLElement) {
-    super(selector, parent);
+  constructor (form: HTMLFormElement, container: HTMLElement) {
+    super(form);
+    this.container = container;
+    this.containerIsChild = form.contains(container);
     this.decorateSubmission();
     // en cambio de pais solicitar a servidor nuevo formulario correspondiente a pais seleccionado
     this.getCountrySelect().addEventListener('change', e => this.post({
@@ -46,13 +49,6 @@ export class AddressForm extends BaseForm {
     return idAddress ? parseInt(idAddress) : null
   }
 
-  protected reconnectEvents(): this {
-    super.reconnectEvents();
-    this.getCountrySelect().reconnect();
-    this.getStateSelect().reconnect();
-    return this;
-  }
-
   protected async post(data: { [k: string]: any }) {
     try {
       const resp = await ajax.post(this.refreshUrl, data);
@@ -73,16 +69,20 @@ export class AddressForm extends BaseForm {
     return this.stateSelect ? this.stateSelect : (this.stateSelect = new ProxySelect(addressSelectors.state));
   }
 
-  private replaceWithResponse(newAddressForm?: any) {
+  protected replaceWithResponse(newAddressForm?: any) {
     if (newAddressForm && typeof newAddressForm === 'string') {
       const currentValues = this.getInputValues();
-      const parent = replaceElementWith(this.parent, newAddressForm);
-      const element = parent?.querySelector<HTMLFormElement>(addressSelectors.form)
-      if (parent && element) {
-        this.parent = parent;
-        this._element = element;
+      const container = replaceElementWith(this.container, newAddressForm);
+      const form = this.containerIsChild ? this.element() : container?.querySelector<HTMLFormElement>(addressSelectors.form)
+      if (container && form) {
+        this.container = container;
+        this._element = form;
         this.setInputValues(currentValues);
-        this.reconnectEvents();
+        if (!this.containerIsChild) {
+          this.reconnectEvents();
+        }
+        this.getCountrySelect().reconnect();
+        this.getStateSelect().reconnect();
       }
     }
   }

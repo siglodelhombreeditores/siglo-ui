@@ -4,10 +4,10 @@ import { formManager } from "../form/form-manager";
 
 export class CheckoutAddressForm extends AddressForm {
 
-  static init(selector = addressSelectors.form) {
-    const container = document.querySelector<HTMLElement>(addressSelectors.container)
+  static init(containerSelector = addressSelectors.container, formSelector = addressSelectors.form) {
+    const container = document.querySelector<HTMLElement>(containerSelector)
     if (container) {
-      const form = container.querySelector<HTMLFormElement>(selector);
+      const form = container.closest<HTMLFormElement>(formSelector);
       if (form) {
         formManager.createForm(form, container, CheckoutAddressForm);
       }
